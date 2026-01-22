@@ -5,39 +5,38 @@
 > Run 12+ AI agents concurrently. One identity. Full governance. Measurable ROI.
 
 ```mermaid
-graph TD
+graph LR
     subgraph Agents["Claude Agents (12+)"]
-        A1["Agent 1<br/>Feature"]
-        A2["Agent 2<br/>Bug Fix"]
-        A3["Agent 3<br/>Docs"]
-        A4["Agent N<br/>..."]
+        direction TB
+        A1["Feature"]
+        A2["Bug Fix"]
+        A3["Docs"]
+        A4["Review"]
     end
 
-    subgraph Gemini["Gemini 3 Pro Verification"]
-        IR["Issue<br/>Review"]
-        LLD["LLD<br/>Review"]
-        CR["Code<br/>Review"]
-        SA["Security<br/>Audit"]
+    subgraph Gemini["Gemini 3 Pro"]
+        direction TB
+        G1["Issue Review"]
+        G2["LLD Review"]
+        G3["Code Review"]
+        G4["Security Audit"]
     end
 
-    subgraph Gov["Governance Layer"]
-        Audits["34 Audits"]
-        Friction["Friction Tracking"]
-        KPI["KPI Dashboards"]
+    subgraph Gov["Governance"]
+        direction TB
+        M1["34 Audits"]
+        M2["Friction Tracking"]
+        M3["KPI Dashboards"]
     end
 
-    subgraph Roadmap["Roadmap: LangGraph"]
-        SM["State Machines"]
-        CP["Checkpointing"]
-        LS["LangSmith"]
+    subgraph Road["Roadmap: LangGraph"]
+        direction TB
+        R1["State Machines"]
+        R2["Checkpointing"]
+        R3["LangSmith"]
     end
 
-    A1 --> Gemini
-    A2 --> Gemini
-    A3 --> Gemini
-    A4 --> Gemini
-    Gemini --> Gov
-    Gov --> Roadmap
+    Agents --> Gemini --> Gov --> Road
 ```
 
 ---
