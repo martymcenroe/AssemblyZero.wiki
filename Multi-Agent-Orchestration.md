@@ -21,47 +21,28 @@ AgentOS enables this pattern at scale.
 
 ```mermaid
 graph TD
-    subgraph Orch["ORCHESTRATOR (Human)"]
+    subgraph Top["ORCHESTRATION"]
         direction LR
-        OA["Assigns work"]
-        OB["Reviews results"]
-        OC["Resolves conflicts"]
+        Human["Human"]
+        A1["Agent 1"]
+        A2["Agent 2"]
+        A3["Agent 3"]
+        A4["Agent N"]
     end
 
-    subgraph Agents["Claude Agents"]
-        A1["Agent 1<br/>Feature Work"]
-        A2["Agent 2<br/>Bug Fix"]
-        A3["Agent 3<br/>Docs Update"]
-        A4["Agent N<br/>Review"]
+    subgraph Mid["ISOLATION & VERIFICATION"]
+        direction LR
+        WT["Worktrees<br/>Project-47 | 52 | docs"]
+        Gemini["Gemini 3 Pro<br/>Issue | LLD | Code | Security"]
     end
 
-    subgraph Worktree["WORKTREE ISOLATION LAYER"]
-        W1["../Project-47/<br/>(feature)"]
-        W2["../Project-52/<br/>(bug fix)"]
-        W3["../Project-docs/<br/>(documentation)"]
+    subgraph Bot["GOVERNANCE"]
+        direction LR
+        Gov["34 Audits | Friction Tracking | Metrics | Cost Attribution"]
     end
 
-    subgraph Gemini["GEMINI 3 PRO (Architect/Reviewer)"]
-        G1["Issue Review"]
-        G2["LLD Review Gate"]
-        G3["Implementation Review"]
-        G4["Security Audit"]
-    end
-
-    subgraph Gov["GOVERNANCE & METRICS"]
-        M1["34 Audits"]
-        M2["Friction Tracking"]
-        M3["Adoption Metrics"]
-        M4["Cost Attribution"]
-    end
-
-    Orch --> Agents
-    A1 --> Worktree
-    A2 --> Worktree
-    A3 --> Worktree
-    A4 --> Worktree
-    Worktree --> Gemini
-    Gemini --> Gov
+    Human --> A1 & A2 & A3 & A4
+    Top --> Mid --> Bot
 ```
 
 ---
@@ -152,23 +133,12 @@ The orchestrator (human) assigns roles and routes results.
 ### Issue-Based Routing
 
 ```mermaid
-graph TD
-    Issue["GitHub Issue #47:<br/>Add export feature"]
-    WT["Create worktree:<br/>../Project-47"]
-    Assign["Assign to Feature Agent"]
-    LLD{"LLD Review Gate"}
-    Impl["Implementation"]
-    ImplRev{"Implementation Review"}
-    PR["Create PR:<br/>47-export-feature"]
-    Human["Human final review"]
-
-    Issue --> WT
-    WT --> Assign
-    Assign --> LLD
-    LLD -->|"Gemini approval"| Impl
-    Impl --> ImplRev
-    ImplRev -->|"Gemini approval"| PR
-    PR --> Human
+graph LR
+    Issue["Issue #47"] --> WT["Worktree"] --> Agent["Agent"]
+    Agent --> LLD{"LLD Gate"}
+    LLD -->|"approve"| Impl["Implement"]
+    Impl --> Rev{"Code Gate"}
+    Rev -->|"approve"| PR["PR"] --> Human["Merge"]
 ```
 
 ### Conflict Prevention
@@ -207,59 +177,22 @@ The practical limit is **human cognitive load** - one person can effectively orc
 ### Pattern 1: Feature Development
 
 ```mermaid
-graph TD
-    P1_1["1. Human creates issue"]
-    P1_2["2. Agent drafts LLD"]
-    P1_3{"3. Gemini reviews LLD"}
-    P1_4["4. Agent implements"]
-    P1_5{"5. Gemini reviews impl"}
-    P1_6["6. Agent creates PR"]
-    P1_7["7. Human review + merge"]
-
-    P1_1 --> P1_2
-    P1_2 --> P1_3
-    P1_3 -->|"approval"| P1_4
-    P1_4 --> P1_5
-    P1_5 -->|"approval"| P1_6
-    P1_6 --> P1_7
+graph LR
+    Issue["Issue"] --> LLD["Draft LLD"] --> G1{"Gemini"} -->|"ok"| Code["Implement"] --> G2{"Gemini"} -->|"ok"| PR["PR"] --> Merge["Merge"]
 ```
 
 ### Pattern 2: Bug Triage
 
 ```mermaid
-graph TD
-    P2_1["1. Human assigns bug"]
-    P2_2["2. Agent investigates"]
-    P2_3["3. Agent proposes fix"]
-    P2_4{"4. Gemini reviews"}
-    P2_5["5. Agent creates PR"]
-    P2_6["6. Human review + merge"]
-
-    P2_1 --> P2_2
-    P2_2 --> P2_3
-    P2_3 --> P2_4
-    P2_4 -->|"approval"| P2_5
-    P2_5 --> P2_6
+graph LR
+    Bug["Bug"] --> Investigate["Investigate"] --> Fix["Fix"] --> G{"Gemini"} -->|"ok"| PR["PR"] --> Merge["Merge"]
 ```
 
 ### Pattern 3: Documentation Sprint
 
 ```mermaid
-graph TD
-    P3_1["1. Human identifies docs"]
-    P3_2a["Doc Agent A"]
-    P3_2b["Doc Agent B"]
-    P3_2c["Doc Agent C"]
-    P3_3["Update + PR"]
-    P3_4["Human quick review"]
-
-    P3_1 --> P3_2a
-    P3_1 --> P3_2b
-    P3_1 --> P3_2c
-    P3_2a --> P3_3
-    P3_2b --> P3_3
-    P3_2c --> P3_3
-    P3_3 --> P3_4
+graph LR
+    Docs["Docs needed"] --> A["Agent A"] & B["Agent B"] & C["Agent C"] --> PRs["PRs"] --> Review["Quick review"]
 ```
 
 ---

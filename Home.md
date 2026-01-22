@@ -5,34 +5,34 @@
 > Run 12+ AI agents concurrently. One identity. Full governance. Measurable ROI.
 
 ```mermaid
-graph LR
-    subgraph Agents["Claude Agents (12+)"]
-        direction TB
+graph TD
+    subgraph Agents["CLAUDE AGENTS (12+)"]
+        direction LR
         A1["Feature"]
         A2["Bug Fix"]
         A3["Docs"]
         A4["Review"]
     end
 
-    subgraph Gemini["Gemini 3 Pro"]
-        direction TB
-        G1["Issue Review"]
-        G2["LLD Review"]
-        G3["Code Review"]
-        G4["Security Audit"]
+    subgraph Gemini["GEMINI 3 PRO VERIFICATION"]
+        direction LR
+        G1["Issue"]
+        G2["LLD"]
+        G3["Code"]
+        G4["Security"]
     end
 
-    subgraph Gov["Governance"]
-        direction TB
+    subgraph Gov["GOVERNANCE & METRICS"]
+        direction LR
         M1["34 Audits"]
-        M2["Friction Tracking"]
-        M3["KPI Dashboards"]
+        M2["Friction"]
+        M3["KPIs"]
     end
 
-    subgraph Road["Roadmap: LangGraph"]
-        direction TB
+    subgraph Road["ROADMAP: LANGGRAPH"]
+        direction LR
         R1["State Machines"]
-        R2["Checkpointing"]
+        R2["Checkpoints"]
         R3["LangSmith"]
     end
 

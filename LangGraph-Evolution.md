@@ -382,47 +382,30 @@ tool_graph.add_conditional_edges("analyze_task", select_toolset)
 
 ```mermaid
 graph TD
-    subgraph Platform["AGENTOS + LANGGRAPH"]
-        subgraph Stack["LangChain Stack"]
-            LS["LANGSMITH<br/>Observability<br/>Dashboards, Traces, Costs"]
-            LG["LANGGRAPH<br/>State Machines<br/>Checkpoints, Recovery"]
-            LC["LANGCHAIN<br/>Tool Chains<br/>Dynamic tool sets"]
-        end
-
-        subgraph Super["SUPERVISOR AGENT (Opus)"]
-            S1["Task decomposition"]
-            S2["Agent routing"]
-            S3["Checkpoint mgmt"]
-            S4["Failure recovery"]
-        end
-
-        subgraph Workers["Worker Agents"]
-            Arch["Architect<br/>Design, LLD"]
-            Coder["Coder<br/>Implement, Test"]
-            Rev["Reviewer<br/>Review, Suggest"]
-        end
-
-        subgraph Gemini["GEMINI VERIFICATION"]
-            GI["Issue Review"]
-            GL["LLD Review"]
-            GC["Code Review"]
-            GS["Security Scan"]
-        end
-
-        subgraph Gov["GOVERNANCE & METRICS"]
-            G1["34 Audits"]
-            G2["Friction Tracking"]
-            G3["Cost Attribution"]
-            G4["Productivity KPIs"]
-        end
+    subgraph Top["LANGCHAIN STACK"]
+        direction LR
+        LS["LangSmith<br/>Observability"]
+        LG["LangGraph<br/>State Machines"]
+        LC["LangChain<br/>Tool Chains"]
     end
 
-    Stack --> Super
-    Super --> Workers
-    Arch --> Coder
-    Coder --> Rev
-    Workers --> Gemini
-    Gemini --> Gov
+    subgraph Mid["AGENT LAYER"]
+        direction LR
+        Super["Supervisor<br/>(Opus)"]
+        Arch["Architect"]
+        Coder["Coder"]
+        Rev["Reviewer"]
+    end
+
+    subgraph Bot["VERIFICATION & GOVERNANCE"]
+        direction LR
+        Gemini["Gemini 3 Pro<br/>Issue | LLD | Code | Security"]
+        Gov["Governance<br/>34 Audits | Metrics | KPIs"]
+    end
+
+    Top --> Mid
+    Super --> Arch --> Coder --> Rev
+    Mid --> Bot
 ```
 
 ---
