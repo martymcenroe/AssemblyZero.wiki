@@ -32,17 +32,26 @@ Catch design problems before they become code problems.
 
 Before writing ANY code for an issue:
 
-```
-Step 1: Check - Does LLD exist?
-        ├── YES → Proceed to Step 2
-        └── NO  → Create LLD first
+```mermaid
+graph TD
+    Start(("Start"))
+    Check{"LLD exists?"}
+    Create["Create LLD first"]
+    Submit["Submit LLD to Gemini"]
+    Response{"Gemini response?"}
+    Pass["Gate PASSED<br/>Proceed to coding"]
+    Fail["Gate FAILED<br/>Revise LLD"]
+    Stop["STOP<br/>Report to user"]
 
-Step 2: Submit LLD to Gemini for review
-
-Step 3: Parse Gemini response
-        ├── [APPROVE] → Gate PASSED, proceed to coding
-        ├── [BLOCK]   → Gate FAILED, revise LLD
-        └── Quota exhausted → STOP, report to user
+    Start --> Check
+    Check -->|"YES"| Submit
+    Check -->|"NO"| Create
+    Create --> Submit
+    Submit --> Response
+    Response -->|"APPROVE"| Pass
+    Response -->|"BLOCK"| Fail
+    Response -->|"Quota exhausted"| Stop
+    Fail -.-> Create
 ```
 
 ### LLD Location
@@ -129,21 +138,26 @@ Catch code quality issues before human review.
 
 After coding is complete, before PR creation:
 
-```
-Step 1: Verify reports exist
-        ├── Implementation report? YES/NO
-        └── Test report? YES/NO
-        (If NO → Generate reports first)
+```mermaid
+graph TD
+    Start(("Start"))
+    Check{"Reports exist?"}
+    Gen["Generate reports"]
+    Submit["Submit to Gemini:<br/>impl report + test report + diff"]
+    Response{"Gemini response?"}
+    Pass["Gate PASSED<br/>Create PR"]
+    Fail["Gate FAILED<br/>Fix issues"]
+    Stop["STOP<br/>Do NOT create PR"]
 
-Step 2: Submit to Gemini:
-        ├── Implementation report
-        ├── Test report
-        └── Git diff
-
-Step 3: Parse Gemini response
-        ├── [APPROVE] → Gate PASSED, create PR
-        ├── [BLOCK]   → Gate FAILED, fix issues
-        └── Quota exhausted → STOP, do NOT create PR
+    Start --> Check
+    Check -->|"NO"| Gen
+    Check -->|"YES"| Submit
+    Gen --> Submit
+    Submit --> Response
+    Response -->|"APPROVE"| Pass
+    Response -->|"BLOCK"| Fail
+    Response -->|"Quota exhausted"| Stop
+    Fail -.-> Gen
 ```
 
 ### Report Locations

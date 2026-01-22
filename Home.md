@@ -4,40 +4,40 @@
 
 > Run 12+ AI agents concurrently. One identity. Full governance. Measurable ROI.
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                         AGENTOS                                 │
-│         Multi-Agent Orchestration for Enterprise AI             │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│    ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐            │
-│    │ Claude  │ │ Claude  │ │ Claude  │ │ Claude  │  (12+)     │
-│    │ Agent   │ │ Agent   │ │ Agent   │ │ Agent   │            │
-│    └────┬────┘ └────┬────┘ └────┬────┘ └────┬────┘            │
-│         │          │           │           │                   │
-│         └──────────┴─────┬─────┴───────────┘                   │
-│                          ▼                                      │
-│    ┌─────────────────────────────────────────────────────────┐ │
-│    │           GEMINI 3 PRO VERIFICATION                     │ │
-│    │  ┌──────────┐  ┌──────────┐  ┌──────────┐              │ │
-│    │  │   LLD    │  │   Code   │  │ Security │              │ │
-│    │  │  Review  │  │  Review  │  │  Audit   │              │ │
-│    │  └──────────┘  └──────────┘  └──────────┘              │ │
-│    └─────────────────────────────────────────────────────────┘ │
-│                          │                                      │
-│                          ▼                                      │
-│    ┌─────────────────────────────────────────────────────────┐ │
-│    │              GOVERNANCE LAYER                           │ │
-│    │  • 34 Audits  • Friction Tracking  • KPI Dashboards    │ │
-│    └─────────────────────────────────────────────────────────┘ │
-│                          │                                      │
-│                          ▼                                      │
-│    ┌─────────────────────────────────────────────────────────┐ │
-│    │              ROADMAP: LANGGRAPH                         │ │
-│    │  • State Machines  • Checkpointing  • LangSmith        │ │
-│    └─────────────────────────────────────────────────────────┘ │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph Agents["Claude Agents (12+)"]
+        A1["Agent 1<br/>Feature"]
+        A2["Agent 2<br/>Bug Fix"]
+        A3["Agent 3<br/>Docs"]
+        A4["Agent N<br/>..."]
+    end
+
+    subgraph Gemini["Gemini 3 Pro Verification"]
+        IR["Issue<br/>Review"]
+        LLD["LLD<br/>Review"]
+        CR["Code<br/>Review"]
+        SA["Security<br/>Audit"]
+    end
+
+    subgraph Gov["Governance Layer"]
+        Audits["34 Audits"]
+        Friction["Friction Tracking"]
+        KPI["KPI Dashboards"]
+    end
+
+    subgraph Roadmap["Roadmap: LangGraph"]
+        SM["State Machines"]
+        CP["Checkpointing"]
+        LS["LangSmith"]
+    end
+
+    A1 --> Gemini
+    A2 --> Gemini
+    A3 --> Gemini
+    A4 --> Gemini
+    Gemini --> Gov
+    Gov --> Roadmap
 ```
 
 ---

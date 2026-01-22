@@ -19,54 +19,49 @@ AgentOS enables this pattern at scale.
 
 ## Current Architecture
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    ORCHESTRATOR (Human)                      │
-│                                                              │
-│  Assigns work │ Reviews results │ Resolves conflicts        │
-├─────────────────────────────────────────────────────────────┤
-│                                                              │
-│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐        │
-│  │ Claude  │  │ Claude  │  │ Claude  │  │ Claude  │  ...   │
-│  │ Agent 1 │  │ Agent 2 │  │ Agent 3 │  │ Agent N │        │
-│  │         │  │         │  │         │  │         │        │
-│  │ Feature │  │   Bug   │  │  Docs   │  │ Review  │        │
-│  │   Work  │  │   Fix   │  │  Update │  │         │        │
-│  └────┬────┘  └────┬────┘  └────┬────┘  └────┬────┘        │
-│       │            │            │            │              │
-│       │            │            │            │              │
-│       ▼            ▼            ▼            ▼              │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │             WORKTREE ISOLATION LAYER                  │  │
-│  │                                                       │  │
-│  │  ../Project-47/   ../Project-52/   ../Project-docs/  │  │
-│  │  (feature work)   (bug fix)        (documentation)   │  │
-│  │                                                       │  │
-│  │  Each agent works in isolated git worktree           │  │
-│  │  No conflicts. No race conditions. Full isolation.   │  │
-│  └──────────────────────────────────────────────────────┘  │
-│       │            │            │            │              │
-│       ▼            ▼            ▼            ▼              │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │           GEMINI 3 PRO (Architect/Reviewer)           │  │
-│  │                                                       │  │
-│  │  • LLD Review Gate - Design review before coding     │  │
-│  │  • Implementation Review Gate - Code review before PR │  │
-│  │  • Security Audit - OWASP, GDPR, AI safety checks    │  │
-│  │  • Model Verification - Detects silent downgrades     │  │
-│  │  • Credential Rotation - Auto-rotates across quotas   │  │
-│  └──────────────────────────────────────────────────────┘  │
-│       │                                                     │
-│       ▼                                                     │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │              GOVERNANCE & METRICS LAYER               │  │
-│  │                                                       │  │
-│  │  • 34 compliance audits                              │  │
-│  │  • Permission friction tracking                       │  │
-│  │  • Adoption metrics                                   │  │
-│  │  • Cost attribution                                   │  │
-│  └──────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph Orch["ORCHESTRATOR (Human)"]
+        direction LR
+        OA["Assigns work"]
+        OB["Reviews results"]
+        OC["Resolves conflicts"]
+    end
+
+    subgraph Agents["Claude Agents"]
+        A1["Agent 1<br/>Feature Work"]
+        A2["Agent 2<br/>Bug Fix"]
+        A3["Agent 3<br/>Docs Update"]
+        A4["Agent N<br/>Review"]
+    end
+
+    subgraph Worktree["WORKTREE ISOLATION LAYER"]
+        W1["../Project-47/<br/>(feature)"]
+        W2["../Project-52/<br/>(bug fix)"]
+        W3["../Project-docs/<br/>(documentation)"]
+    end
+
+    subgraph Gemini["GEMINI 3 PRO (Architect/Reviewer)"]
+        G1["Issue Review"]
+        G2["LLD Review Gate"]
+        G3["Implementation Review"]
+        G4["Security Audit"]
+    end
+
+    subgraph Gov["GOVERNANCE & METRICS"]
+        M1["34 Audits"]
+        M2["Friction Tracking"]
+        M3["Adoption Metrics"]
+        M4["Cost Attribution"]
+    end
+
+    Orch --> Agents
+    A1 --> Worktree
+    A2 --> Worktree
+    A3 --> Worktree
+    A4 --> Worktree
+    Worktree --> Gemini
+    Gemini --> Gov
 ```
 
 ---
@@ -156,16 +151,24 @@ The orchestrator (human) assigns roles and routes results.
 
 ### Issue-Based Routing
 
-```
-GitHub Issue #47: "Add export feature"
-    │
-    ├── Create worktree: ../Project-47
-    ├── Assign to Feature Agent
-    ├── LLD Review Gate → Gemini approval
-    ├── Implementation → Code Agent
-    ├── Implementation Review Gate → Gemini approval
-    ├── Create PR: 47-export-feature
-    └── Human final review
+```mermaid
+graph TD
+    Issue["GitHub Issue #47:<br/>Add export feature"]
+    WT["Create worktree:<br/>../Project-47"]
+    Assign["Assign to Feature Agent"]
+    LLD{"LLD Review Gate"}
+    Impl["Implementation"]
+    ImplRev{"Implementation Review"}
+    PR["Create PR:<br/>47-export-feature"]
+    Human["Human final review"]
+
+    Issue --> WT
+    WT --> Assign
+    Assign --> LLD
+    LLD -->|"Gemini approval"| Impl
+    Impl --> ImplRev
+    ImplRev -->|"Gemini approval"| PR
+    PR --> Human
 ```
 
 ### Conflict Prevention
@@ -203,35 +206,60 @@ The practical limit is **human cognitive load** - one person can effectively orc
 
 ### Pattern 1: Feature Development
 
-```
-1. Human creates issue with requirements
-2. Agent drafts LLD (low-level design)
-3. Gemini reviews LLD → approval
-4. Agent implements in worktree
-5. Gemini reviews implementation → approval
-6. Agent creates PR
-7. Human final review and merge
+```mermaid
+graph TD
+    P1_1["1. Human creates issue"]
+    P1_2["2. Agent drafts LLD"]
+    P1_3{"3. Gemini reviews LLD"}
+    P1_4["4. Agent implements"]
+    P1_5{"5. Gemini reviews impl"}
+    P1_6["6. Agent creates PR"]
+    P1_7["7. Human review + merge"]
+
+    P1_1 --> P1_2
+    P1_2 --> P1_3
+    P1_3 -->|"approval"| P1_4
+    P1_4 --> P1_5
+    P1_5 -->|"approval"| P1_6
+    P1_6 --> P1_7
 ```
 
 ### Pattern 2: Bug Triage
 
-```
-1. Human assigns bug to agent
-2. Agent investigates, identifies root cause
-3. Agent proposes fix (may skip LLD for small fixes)
-4. Gemini reviews fix → approval
-5. Agent creates PR
-6. Human review and merge
+```mermaid
+graph TD
+    P2_1["1. Human assigns bug"]
+    P2_2["2. Agent investigates"]
+    P2_3["3. Agent proposes fix"]
+    P2_4{"4. Gemini reviews"}
+    P2_5["5. Agent creates PR"]
+    P2_6["6. Human review + merge"]
+
+    P2_1 --> P2_2
+    P2_2 --> P2_3
+    P2_3 --> P2_4
+    P2_4 -->|"approval"| P2_5
+    P2_5 --> P2_6
 ```
 
 ### Pattern 3: Documentation Sprint
 
-```
-1. Human identifies docs needing updates
-2. Multiple doc agents work in parallel
-3. Each agent: update → PR → merge
-4. No Gemini gate (docs are lower risk)
-5. Human quick review and merge
+```mermaid
+graph TD
+    P3_1["1. Human identifies docs"]
+    P3_2a["Doc Agent A"]
+    P3_2b["Doc Agent B"]
+    P3_2c["Doc Agent C"]
+    P3_3["Update + PR"]
+    P3_4["Human quick review"]
+
+    P3_1 --> P3_2a
+    P3_1 --> P3_2b
+    P3_1 --> P3_2c
+    P3_2a --> P3_3
+    P3_2b --> P3_3
+    P3_2c --> P3_3
+    P3_3 --> P3_4
 ```
 
 ---

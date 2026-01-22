@@ -24,58 +24,39 @@ This separation provides adversarial verification that neither model alone can a
 
 ## Architecture
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    DEVELOPMENT WORKFLOW                      │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │               CLAUDE AGENTS (Build)                   │  │
-│  │                                                       │  │
-│  │  • Draft LLD (low-level design)                      │  │
-│  │  • Implement code                                     │  │
-│  │  • Write tests                                        │  │
-│  │  • Create documentation                               │  │
-│  │  • Generate reports                                   │  │
-│  │                                                       │  │
-│  │  Models: claude-opus-4, claude-sonnet-4              │  │
-│  └────────────────────────┬─────────────────────────────┘  │
-│                           │                                 │
-│                           ▼                                 │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │              GEMINI 3 PRO (Review)                    │  │
-│  │                                                       │  │
-│  │  • LLD Review Gate                                    │  │
-│  │    - Design completeness                              │  │
-│  │    - Error handling coverage                          │  │
-│  │    - Security considerations                          │  │
-│  │                                                       │  │
-│  │  • Implementation Review Gate                         │  │
-│  │    - Code quality                                     │  │
-│  │    - Test coverage                                    │  │
-│  │    - Pattern compliance                               │  │
-│  │                                                       │  │
-│  │  • Security Audit                                     │  │
-│  │    - OWASP Top 10                                     │  │
-│  │    - Dependency vulnerabilities                       │  │
-│  │    - Secret detection                                 │  │
-│  │                                                       │  │
-│  │  Response: [APPROVE] or [BLOCK] with reasons         │  │
-│  └────────────────────────┬─────────────────────────────┘  │
-│                           │                                 │
-│                           ▼                                 │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │               DECISION ROUTING                        │  │
-│  │                                                       │  │
-│  │  [APPROVE] ──────────────▶ Proceed to next phase     │  │
-│  │                                                       │  │
-│  │  [BLOCK] ────────────────▶ Return to Claude          │  │
-│  │                            with feedback for revision │  │
-│  │                                                       │  │
-│  │  Quota Exhausted ────────▶ STOP, human decision      │  │
-│  └──────────────────────────────────────────────────────┘  │
-│                                                             │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph Claude["CLAUDE AGENTS (Build)"]
+        C1["Draft LLD"]
+        C2["Implement code"]
+        C3["Write tests"]
+        C4["Generate reports"]
+    end
+
+    subgraph Gemini["GEMINI 3 PRO (Review)"]
+        GI["Issue Review<br/>Requirements clarity"]
+        GL["LLD Review Gate<br/>Design completeness"]
+        GC["Implementation Review<br/>Code quality, tests"]
+        GS["Security Audit<br/>OWASP, secrets"]
+    end
+
+    subgraph Decision{"DECISION ROUTING"}
+        direction LR
+        Approve["APPROVE"]
+        Block["BLOCK"]
+        Quota["Quota Exhausted"]
+    end
+
+    Proceed["Proceed to next phase"]
+    Return["Return to Claude<br/>with feedback"]
+    Stop["STOP<br/>Human decision"]
+
+    Claude --> Gemini
+    Gemini --> Decision
+    Approve --> Proceed
+    Block --> Return
+    Quota --> Stop
+    Return -.-> Claude
 ```
 
 ---
