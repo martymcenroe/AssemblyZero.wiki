@@ -92,6 +92,54 @@ poetry run python tools/gemini-test-credentials.py
 
 ---
 
+## Audit & Logging Tools
+
+### consolidate_logs.py
+
+**Purpose:** Consolidate session-sharded audit logs into unified history.
+
+**Key Features:**
+- Atomic consolidation (temp file + rename)
+- Idempotent—safe to run multiple times
+- Deduplicates entries based on UUID
+- Cleans up processed shards
+- Called automatically via post-commit hook
+
+**Usage:**
+```bash
+# Manual consolidation (rarely needed)
+poetry run python tools/consolidate_logs.py
+
+# Check for shards without consolidating
+ls logs/active/*.jsonl
+```
+
+**File Locations:**
+| Path | Purpose |
+|------|---------|
+| `logs/active/*.jsonl` | Active session shards |
+| `logs/governance_history.jsonl` | Consolidated audit log |
+
+**Why This Exists:**
+- Multiple agents writing to one file = conflict
+- Session shards = each agent writes to own file
+- Consolidation = unified view for queries and compliance
+
+### view_audit.py
+
+**Purpose:** Query and display audit log entries.
+
+**Usage:**
+```bash
+# View last 10 entries
+poetry run python tools/view_audit.py --tail 10
+
+# Filter by issue (future enhancement)
+poetry run python tools/view_audit.py --issue 98
+```
+
+---
+
 ## Permission Tools
 
 ### zugzwang.py

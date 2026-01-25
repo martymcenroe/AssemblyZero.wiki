@@ -4,6 +4,8 @@
 
 > Run 12+ AI agents concurrently. One identity. Full governance. Measurable ROI.
 
+**What makes this different:** AgentOS isn't a framework or SDK—it's a working production system used daily to orchestrate AI agents across multiple software projects. The documentation here describes real patterns extracted from real work, not theoretical designs.
+
 ```mermaid
 graph LR
     subgraph Agents["CLAUDE AGENTS (12+)"]
@@ -15,7 +17,7 @@ graph LR
     end
 
     subgraph Gov["GOVERNANCE"]
-        M["34 Audits | Friction | KPIs"]
+        M["34 Audits | Session Logging | KPIs"]
     end
 
     subgraph Road["LANGGRAPH"]
@@ -99,25 +101,30 @@ See: [LangGraph Evolution](LangGraph-Evolution) for the full technical vision.
 ### 1. Multi-Model Verification (Unique)
 Claude builds code. Gemini 3 Pro reviews it. This isn't just "two models" - it's adversarial verification where one AI checks another's work before humans approve. [Learn more](Gemini-Verification)
 
-### 2. Friction-First Approach
+### 2. Session-Sharded Audit Logging
+Multiple agents writing audit logs simultaneously? Session-sharded logging eliminates conflicts with per-session JSONL files that consolidate automatically. Full audit trail across all concurrent work. [Learn more](Multi-Agent-Orchestration)
+
+### 3. Friction-First Approach
 We obsess over permission friction because it's the #1 adoption killer. Our friction logging protocol (Zugzwang) identifies patterns, and our tools auto-remediate them. [Learn more](Permission-Friction)
 
-### 3. Adversarial Audits
+### 4. Adversarial Audits
 34 audits that actively seek violations, not confirm compliance. Security teams trust this approach because it's designed to find problems. [Learn more](Security-Compliance)
 
-### 4. Enterprise-Ready Governance
+### 5. Enterprise-Ready Governance
 LLD gates, implementation gates, report generation - the checkpoints security teams require. And they're enforced, not suggested. [Learn more](Governance-Gates)
 
 ---
 
 ## Production Evidence
 
-This isn't theoretical. AgentOS is used daily:
+This isn't theoretical. AgentOS orchestrates real work across multiple projects daily:
 
-- **12+ concurrent agents** running in parallel
-- **Gemini verification** catching issues before code review
+- **12+ concurrent agents** running in parallel across 3+ active projects (Talos, Clio, Aletheia)
+- **Session-sharded logging** enabling parallel Gemini reviews without conflicts
+- **Gemini verification** catching issues before code review (75%+ first-pass approval)
 - **Permission patterns** eliminating 95% of approval friction
-- **34 audits** covering OWASP, GDPR, NIST AI safety
+- **34 audits** covering OWASP, GDPR, NIST AI safety, and ISO 42001
+- **65+ completed LLDs** with full review history across production projects
 
 ---
 

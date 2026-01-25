@@ -103,6 +103,7 @@ The agent now operates under AgentOS governance:
 - Worktree isolation for code changes
 - Gemini verification gates (when configured)
 - Permission friction minimized
+- Session-sharded audit logging for multi-agent scenarios
 
 ---
 

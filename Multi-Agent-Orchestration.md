@@ -109,6 +109,28 @@ Three mandatory checkpoints:
 
 These gates are **enforced** through CLAUDE.md protocols, and will become **impossible to skip** with LangGraph state machines.
 
+### 5. Session-Sharded Audit Logging
+
+When multiple agents work simultaneously, they need conflict-free audit logging:
+
+```
+Agent A → logs/active/20260124T183045_a1b2c3d4.jsonl
+Agent B → logs/active/20260124T183046_d4e5f6a7.jsonl
+Agent C → logs/active/20260124T183047_b8c9d0e1.jsonl
+```
+
+**How it works:**
+1. Each session gets a unique shard file (timestamp + session ID)
+2. Agents write to their own shard—no locks, no conflicts
+3. Post-commit hook consolidates shards into unified history
+4. `tail()` reads from all shards + history for complete view
+
+**Why this matters:**
+- No file locking required for concurrent agents
+- Atomic writes via temp-file + rename pattern
+- Full audit trail survives any session failure
+- Automatic consolidation keeps storage manageable
+
 ---
 
 ## Agent Roles
@@ -147,7 +169,7 @@ graph LR
 |-----------|-----|
 | **Worktree isolation** | Physical file separation |
 | **Branch naming** | `{issue-id}-{description}` convention |
-| **Lock files** | Optional mutex for shared resources |
+| **Session-sharded logging** | Each agent writes to own audit shard |
 | **Session logs** | Agents can check what others are doing |
 
 ### Status Visibility
@@ -156,6 +178,15 @@ The orchestrator sees all agent activity:
 - Git worktree list shows active work
 - Session transcripts show agent reasoning
 - PR drafts show pending completions
+- Unified audit log shows all Gemini reviews across agents
+
+### Orchestrator Workflow
+
+For managing multiple projects with multiple agents, see the [Orchestrator Workflow Runbook](https://github.com/martymcenroe/AgentOS/blob/main/docs/runbooks/0801-orchestrator-workflow.md) which covers:
+- Morning standup routine for checking LLD status
+- Spawning agents for approved LLDs
+- Tracking Gemini reviews across sessions
+- Multi-project coordination patterns
 
 ---
 
