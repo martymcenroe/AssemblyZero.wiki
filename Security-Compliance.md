@@ -178,46 +178,12 @@ Session: 2026-01-21-001
 └── Metadata (timestamps, models used)
 ```
 
-### Session-Sharded Governance Logging
-
-For multi-agent scenarios, AgentOS uses session-sharded logging:
-
-```
-logs/active/20260124T183045_a1b2c3d4.jsonl  # Agent A session
-logs/active/20260124T183046_d4e5f6a7.jsonl  # Agent B session
-logs/active/20260124T183047_b8c9d0e1.jsonl  # Agent C session
-                    ↓
-logs/governance_history.jsonl               # Consolidated view
-```
-
-**Why this architecture?**
-- Multiple agents can log simultaneously without conflicts
-- Each session writes to its own shard (no file locking)
-- Atomic writes via temp-file + rename pattern
-- Post-commit hook consolidates shards automatically
-- Full audit trail survives any session failure
-
 ### Log Format
 
 ```jsonl
 {"timestamp": "2026-01-21T14:32:00Z", "type": "tool_call", "tool": "Bash", "command": "git status"}
 {"timestamp": "2026-01-21T14:32:01Z", "type": "tool_result", "output": "On branch feature..."}
 {"timestamp": "2026-01-21T14:33:00Z", "type": "gemini_review", "verdict": "APPROVE", "model": "gemini-3-pro"}
-```
-
-### Governance Log Entry Format
-
-```json
-{
-  "id": "uuid-v4",
-  "timestamp": "2026-01-24T18:30:45Z",
-  "node": "review_lld",
-  "issue_id": 98,
-  "verdict": "APPROVED",
-  "model_verified": "gemini-3-pro-preview",
-  "credential_used": "credential-1",
-  "duration_ms": 2345
-}
 ```
 
 ### Retention

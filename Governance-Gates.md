@@ -165,10 +165,9 @@ graph TD
 
 ```
 docs/reports/active/{issue-id}-implementation-report.md   # During development
-docs/reports/active/{issue-id}-test-report.md
-
+docs/reports/active/{issue-id}-test-report.md             # During development
 docs/reports/done/{issue-id}-implementation-report.md     # After merge
-docs/reports/done/{issue-id}-test-report.md
+docs/reports/done/{issue-id}-test-report.md               # After merge
 ```
 
 ### Implementation Report Content
@@ -347,40 +346,6 @@ Agent: "Acknowledged. Human override recorded. Proceeding."
 ```
 
 Human judgment supersedes Gemini when explicitly invoked.
-
----
-
-## Audit Logging
-
-### Session-Sharded Architecture
-
-Every Gemini review is logged with full audit trail:
-
-```json
-{
-  "id": "uuid-v4",
-  "timestamp": "2026-01-24T18:30:45Z",
-  "node": "review_lld",
-  "issue_id": 98,
-  "verdict": "APPROVED",
-  "model_verified": "gemini-3-pro-preview",
-  "credential_used": "credential-1",
-  "duration_ms": 2345
-}
-```
-
-**Why session-sharded?**
-- Multiple agents can submit Gemini reviews simultaneously
-- Each session writes to its own shard file
-- No file locking = no conflicts
-- Post-commit hook consolidates shards into unified history
-- Full audit trail survives any session failure
-
-**File locations:**
-| Path | Purpose |
-|------|---------|
-| `logs/active/{timestamp}_{session}.jsonl` | Active session shards |
-| `logs/governance_history.jsonl` | Consolidated audit log |
 
 ---
 

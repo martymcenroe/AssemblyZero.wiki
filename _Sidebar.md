@@ -14,10 +14,19 @@
 
 ### Architecture
 
+- [Workflow Personas](Workflow-Personas)
+- [Governance Pipeline](Governance-Pipeline)
 - [Multi-Agent Orchestration](Multi-Agent-Orchestration)
 - [Gemini Verification](Gemini-Verification)
 - [Governance Gates](Governance-Gates)
 - [LangGraph Evolution](LangGraph-Evolution)
+- [How the AgentOS Learns](How-the-AgentOS-Learns)
+
+---
+
+### Workflows
+
+- [TDD Testing Workflow](TDD-Testing-Workflow)
 
 ---
 
@@ -37,9 +46,5 @@
 
 - [Audits Catalog](Audits-Catalog)
 - [Tools Reference](Tools-Reference)
-
----
-
-### Runbooks
-
-- [Orchestrator Workflow](https://github.com/martymcenroe/AgentOS/blob/main/docs/runbooks/0801-orchestrator-workflow.md)
+- [The Scout External Intelligence Gathering Workflow](The-Scout-External-Intelligence-Gathering-Workflow)
+- [Verdict Analyzer   Template Improvement from Gemini Verdicts](Verdict-Analyzer---Template-Improvement-from-Gemini-Verdicts)

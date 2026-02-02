@@ -95,33 +95,25 @@ Claude's Focus:          Gemini's Focus:
 
 The reviewing model doesn't have implementation bias - it evaluates the artifact objectively.
 
-### 3. Audit Trail (Session-Sharded)
+### 3. Audit Trail
 
-Every Gemini review creates an auditable record with session-sharded logging:
+Every Gemini review creates an auditable record:
 
 ```json
 {
-  "id": "uuid-v4",
+  "review_type": "implementation_review",
+  "issue_id": "47",
   "timestamp": "2026-01-21T14:32:00Z",
-  "node": "review_implementation",
-  "issue_id": 47,
-  "verdict": "APPROVED",
-  "model_verified": "gemini-3-pro-preview",
-  "credential_used": "credential-1",
-  "duration_ms": 2345,
+  "model": "gemini-3-pro-preview",
+  "verdict": "APPROVE",
   "files_reviewed": ["src/export.py", "tests/test_export.py"],
   "findings": [
     {"severity": "info", "message": "Good error handling"},
     {"severity": "info", "message": "Test coverage adequate"}
-  ]
+  ],
+  "token_usage": {"input": 12000, "output": 500}
 }
 ```
-
-**Why session-sharded?**
-- Multiple agents can submit Gemini reviews simultaneously
-- Each agent writes to its own shard file—no conflicts
-- Consolidated view via `logs/governance_history.jsonl`
-- Full audit trail survives any session failure
 
 Security teams can query: "Show me all implementations that passed security review."
 

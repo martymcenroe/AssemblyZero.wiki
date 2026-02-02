@@ -121,19 +121,7 @@ Steady state: 2-3% (new edge cases only)
 
 ## Gemini Gate Metrics
 
-Gemini verification provides natural quality checkpoints with session-sharded logging:
-
-```
-Query: "Show all LLD reviews for last 30 days"
-Source: logs/governance_history.jsonl
-
-Results:
-├── Total reviews: 47
-├── First-pass approvals: 35 (74%)
-├── Average revision cycles: 1.3
-├── Average review duration: 2.1 seconds
-└── Model verification: 100% gemini-3-pro-preview
-```
+Gemini verification provides natural quality checkpoints:
 
 ### Gate Approval Rates
 
