@@ -51,6 +51,12 @@
 
 ---
 
+### Reflections
+
+- [Lessons from the Turtle](Lessons-from-the-Turtle)
+
+---
+
 ### Chronicles
 
 - [Claude's World](Claudes-World)
