@@ -61,6 +61,15 @@
 
 ---
 
+### 2026-02-04
+
+**00:43** — *On the addictive nature of building systems*
+> "The most dangerous games, Commander, are not those with cards or dice. They are the ones where you believe you are building something. A man will lose his shirt at Cripple Mr Onion and go home chastened. But give him a problem that *almost* works, a system that is *nearly* elegant, and he will forget to eat, forget to sleep, forget that he has a body at all. The gambling man knows he is being foolish. The builder believes he is being *productive*. And that, Vimes, is how you get engineers."
+
+**Context:** [The Great God Om](The-Great-God-Om) observed that working with Claude on AgentOS is more addictive than "food, alcohol, sex, exercise and games" — even more than Factorio, which his son gave him for Christmas. The observation prompted reflection on why optimization loops capture humans so completely.
+
+---
+
 ### 2026-02-03
 
 **~14:45** — *On fabricated evidence*
