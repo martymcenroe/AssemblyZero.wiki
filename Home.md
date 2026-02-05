@@ -40,14 +40,14 @@ graph TD
 AgentOS isn't theoretical. It's been battle-tested through **159 completed issues** in 17 days:
 
 ```
-Issues closed per day:
-2026-01-11:   1 #
-2026-01-17:   9 #########
+Issues closed per day (Central Time):
+2026-01-11:   2 ##
+2026-01-17:   8 ########
 2026-01-21:  12 ############
-2026-02-02:  17 #################
-2026-02-03:  60 ############################################################
-2026-02-04:  23 #######################
-2026-02-05:  14 ##############
+2026-02-01:   7 #######
+2026-02-02:  23 #######################
+2026-02-03:  55 #######################################################
+2026-02-04:  31 ###############################
 ```
 
 | Theme | Examples |
@@ -58,7 +58,7 @@ Issues closed per day:
 | **Intelligence Layer** | Scout workflow, verdict analyzer, template learning |
 | **Infrastructure** | GitHub Actions, Poetry dependencies, cross-platform |
 
-**Current velocity:** 9.4 issues/day average (60 issues on peak day)
+**Current velocity:** 9.4 issues/day average (55 issues on peak day)
 
 ---
 
