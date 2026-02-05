@@ -14,7 +14,7 @@
 
 ### Architecture
 
-- [Workflow Personas](Workflow-Personas)
+- [Dramatis Personae](Dramatis-Personae)
 - [Governance Pipeline](Governance-Pipeline)
 - [Multi-Agent Orchestration](Multi-Agent-Orchestration)
 - [Gemini Verification](Gemini-Verification)

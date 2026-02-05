@@ -1,4 +1,4 @@
-# AgentOS Workflow Personas
+# Dramatis Personae
 
 > *"In a world where autonomous agents handle complex tasks, we name them after those who understood the importance of doing one's job well—even when the universe itself seems determined to make that job impossible."*
 
@@ -32,6 +32,63 @@ Without Om, the agents are just a bureaucracy performing empty rituals. With Om,
 
 ---
 
+## The Pipeline Layer
+
+### Moist von Lipwig
+**Source:** *Going Postal*, *Making Money*, *Raising Steam*
+
+**Function:** The Postmaster (End-to-End Pipeline Orchestration)
+
+**Philosophy:** Keep the messages moving. A message delayed is a message betrayed.
+
+> *"Do you not know that a man is not dead while his name is still spoken?"*
+
+Moist von Lipwig was a con man sentenced to hang—until Lord Vetinari offered him a choice: take over the failing Post Office, or take the door marked "certain death." Moist chose the Post Office. He didn't understand mail. He didn't care about stamps. But he understood *systems*, and he understood that the Post Office wasn't about letters—it was about **promises kept**.
+
+The Grand Trunk (the Clacks) was faster. It was modern. It was also *broken*—cutting corners, losing messages, letting the infrastructure rot while the quarterly numbers looked good. Moist made the Post Office work not by being faster, but by being *reliable*. Every message delivered. Every promise kept.
+
+In AgentOS, Moist orchestrates the end-to-end pipeline:
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                          THE GRAND TRUNK                                │
+│                                                                         │
+│   ┌───────┐    ┌───────┐    ┌───────┐    ┌───────┐    ┌───────┐       │
+│   │ Issue │───►│  LLD  │───►│ Spec  │───►│ Build │───►│  PR   │       │
+│   │ Tower │    │ Tower │    │ Tower │    │ Tower │    │ Tower │       │
+│   └───────┘    └───────┘    └───────┘    └───────┘    └───────┘       │
+│       ▼            ▼            ▼            ▼            ▼           │
+│    Brief        Design       Concrete      Code         Ship          │
+│                              Details                                   │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+Each tower receives a message and passes it on. The message changes form—issue becomes LLD, LLD becomes spec, spec becomes code—but the *promise* remains: this issue will become working software.
+
+**Responsibilities:**
+- End-to-end workflow orchestration (Issue → LLD → Spec → Implementation → PR)
+- Stage handoff management
+- Failure recovery and retry logic
+- Progress tracking across the pipeline
+- "Where is my message?" status queries
+- Ensuring no work is lost in transit
+
+**The Clacks Protocol:**
+```
+GNU = "send the message on"
+G = "pass it on even if you're not the target"
+N = "do not log it"
+U = "when it reaches the end, send it back"
+```
+
+In AgentOS: messages (work items) flow through the pipeline, and like the names in the Clacks overhead, they are never forgotten until delivered.
+
+**Issue:** [#305 - End-to-End Orchestration Workflow](https://github.com/martymcenroe/AgentOS/issues/305)
+
+> *"The post was about a thing that was so simple that it didn't need a name. It was about the ordinary, everyday people who worked in the Post Office. It was about keeping the mail moving."*
+
+---
+
 ## The Visibility Layer
 
 ### Lord Vetinari (The Patrician)
@@ -61,6 +118,14 @@ In AgentOS, The Patrician manages work visibility across all projects. He mainta
 │ Backlog  │ -> │  Ready  │ -> │ In Progress │ -> │ Done │
 └──────────┘    └─────────┘    └─────────────┘    └──────┘
 ```
+
+**Assistant: Drumknott**
+
+Every Patrician needs a Drumknott. Rufus Drumknott is Vetinari's personal secretary—the man who maintains the card index, knows where every document is filed, and can retrieve any piece of information in seconds. He doesn't make decisions; he ensures the Patrician has everything needed *to* make decisions.
+
+> *"Drumknott was not a man who showed emotion, but if he had been, he might have looked slightly pained at this point."*
+
+In AgentOS, Drumknott is the indexing and retrieval subsystem that powers Vetinari's visibility. He maintains the cross-references, updates the tracking cards, and ensures no piece of work is ever truly lost in the filing system.
 
 **Runbook:** [0912 - GitHub Projects](../docs/runbooks/0912-github-projects.md)
 
@@ -314,11 +379,12 @@ When adding a new workflow, choose a Discworld character that:
 
 | Character | Potential Role | Notes |
 |-----------|---------------|-------|
-| **Moist von Lipwig** | PR/Release Manager | The con man who makes things work |
 | **Igor** | Migration / Transformation | "We have alwayth done it thith way" |
 | **The Auditors** | Compliance Checker | Hate individuality, love rules |
 | **Rincewind** | Chaos Handler / Fallback | Survives everything by running away |
 | **Susan Sto Helit** | Exception Handler | DEATH's granddaughter, deals with what shouldn't exist |
+| **Mr. Pump** | Task Enforcement | The golem who ensures Moist completes his tasks |
+| **Adora Belle Dearheart** | Workforce Management | Runs the Golem Trust, manages autonomous workers |
 
 ---
 
