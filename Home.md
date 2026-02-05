@@ -35,9 +35,11 @@ graph TD
 
 ---
 
-## Production Evidence: 159 Issues Closed
+## Production Evidence: 207 Issues, 159 Closed
 
-AgentOS isn't theoretical. It's been battle-tested through **159 completed issues** in 17 days:
+AgentOS isn't theoretical. It's been battle-tested through **207 issues** (159 closed, 48 open) in 27 days:
+
+**[View Full Metrics Dashboard →](Metrics)**
 
 ```
 Issues closed per day (Central Time):
