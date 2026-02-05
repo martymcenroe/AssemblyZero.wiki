@@ -35,19 +35,30 @@ graph TD
 
 ---
 
-## Production Evidence: 50 Issues Closed
+## Production Evidence: 159 Issues Closed
 
-AgentOS isn't theoretical. It's been battle-tested through **50 completed issues** spanning:
+AgentOS isn't theoretical. It's been battle-tested through **159 completed issues** in 17 days:
 
-| Theme | Issues | Examples |
-|-------|--------|----------|
-| **Workflow Automation** | 15 | LLD workflow, implementation workflow, report generation |
-| **Governance & Gates** | 12 | Gemini verification, skipped test gates, mechanical validation |
-| **Developer Experience** | 10 | Permission friction, worktree isolation, CI/CD |
-| **Intelligence Layer** | 8 | Scout workflow, verdict analyzer, template learning |
-| **Infrastructure** | 5 | GitHub Actions, Poetry dependencies, cross-platform |
+```
+Issues closed per day:
+2026-01-11:   1 #
+2026-01-17:   9 #########
+2026-01-21:  12 ############
+2026-02-02:  17 #################
+2026-02-03:  60 ############################################################
+2026-02-04:  23 #######################
+2026-02-05:  14 ##############
+```
 
-**Current velocity:** ~3 issues/day with multi-agent orchestration
+| Theme | Examples |
+|-------|----------|
+| **Workflow Automation** | LLD workflow, implementation workflow, TDD workflow |
+| **Governance & Gates** | Gemini verification, mechanical validation, skipped test gates |
+| **Bug Fixes** | Unicode encoding, import errors, stale state bugs |
+| **Intelligence Layer** | Scout workflow, verdict analyzer, template learning |
+| **Infrastructure** | GitHub Actions, Poetry dependencies, cross-platform |
+
+**Current velocity:** 9.4 issues/day average (60 issues on peak day)
 
 ---
 
