@@ -102,18 +102,17 @@ Claude implements according to the LLD. Deviations require explanation in the im
 ### Test-First Development
 
 ```mermaid
-graph LR
+graph TD
     T["Write Test"]
     R["Run Test<br/>(Fails)"]
     I["Implement"]
     P["Run Test<br/>(Passes)"]
-    N["Next Test"]
+    N["Next Test<br/>(repeat from top)"]
 
     T --> R
     R --> I
     I --> P
     P --> N
-    N --> T
 ```
 
 ### Skipped Test Gate

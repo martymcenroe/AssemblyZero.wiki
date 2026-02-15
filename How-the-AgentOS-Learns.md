@@ -21,24 +21,24 @@ Every improvement requires human attention. The system doesn't learn from its mi
 AgentOS introduces a **closed-loop learning system** where governance feedback automatically improves future work:
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph Create["1. Create"]
-        LLD[Write LLD]
+        LLD["Write LLD"]
     end
 
     subgraph Review["2. Review"]
-        GEMINI[Gemini Reviews]
-        VERDICT[Issues Verdict]
+        GEMINI["Gemini Reviews"]
+        VERDICT["Issues Verdict"]
     end
 
     subgraph Learn["3. Learn"]
-        ANALYZE[Verdict Analyzer]
-        PATTERNS[Extract Patterns]
+        ANALYZE["Verdict Analyzer"]
+        PATTERNS["Extract Patterns"]
     end
 
     subgraph Improve["4. Improve"]
-        RECOMMEND[Generate Recommendations]
-        UPDATE[Update Templates]
+        RECOMMEND["Generate Recommendations"]
+        UPDATE["Update Templates<br/>(feeds next LLD cycle)"]
     end
 
     LLD --> GEMINI
@@ -47,7 +47,6 @@ flowchart LR
     ANALYZE --> PATTERNS
     PATTERNS --> RECOMMEND
     RECOMMEND --> UPDATE
-    UPDATE -.->|Next LLD uses improved template| LLD
 ```
 
 ---
@@ -144,19 +143,19 @@ Top blocking categories that are now addressed in templates:
 While the template improvement loop helps drafters write better LLDs, there's a faster path for **mechanical fixes**: promote common Gemini corrections directly to Ponder Stibbons (The Compositor).
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph Before["Before Ponder"]
-        D1[Draft] --> G1[Gemini]
-        G1 -->|BLOCK: wrong format| D1
-        D1 --> G1
-        G1 -->|APPROVE| Done1[Done]
+        D1["Draft"] --> G1["Gemini"]
+        G1 -->|"BLOCK: wrong format"| R1["Revise Draft"]
+        R1 --> G1
+        G1 -->|"APPROVE"| Done1["Done"]
     end
 
     subgraph After["After Learning"]
-        D2[Draft] --> P[Ponder]
-        P -->|auto-fix| D3[Clean Draft]
-        D3 --> G2[Gemini]
-        G2 -->|APPROVE| Done2[Done]
+        D2["Draft"] --> P["Ponder"]
+        P -->|"auto-fix"| D3["Clean Draft"]
+        D3 --> G2["Gemini"]
+        G2 -->|"APPROVE"| Done2["Done"]
     end
 ```
 
