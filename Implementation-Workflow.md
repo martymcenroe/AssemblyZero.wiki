@@ -1,7 +1,5 @@
 # Implementation Workflow
 
-> *"The code is written. The tests pass. But the work isn't done until The Watch has verified it."*
-
 The Implementation Workflow takes an approved LLD through coding, testing, review, and merge.
 
 ---
@@ -65,12 +63,12 @@ graph TD
 
 ### Why Worktrees?
 
-Multiple agents work on AgentOS simultaneously. Direct commits to main would cause conflicts and corruption.
+Multiple agents work on AssemblyZero simultaneously. Direct commits to main would cause conflicts and corruption.
 
 ```bash
 # Create worktree for issue #123
-git worktree add ../AgentOS-123 -b 123-feature-name
-cd ../AgentOS-123
+git worktree add ../AssemblyZero-123 -b 123-feature-name
+cd ../AssemblyZero-123
 poetry install
 ```
 
@@ -251,10 +249,10 @@ After PR merge:
 
 ```bash
 # 1. Archive lineage
-python tools/archive_worktree_lineage.py --worktree ../AgentOS-123 --issue 123
+python tools/archive_worktree_lineage.py --worktree ../AssemblyZero-123 --issue 123
 
 # 2. Remove worktree
-git worktree remove ../AgentOS-123
+git worktree remove ../AssemblyZero-123
 
 # 3. Delete branches
 git branch -d 123-feature-name
@@ -289,13 +287,10 @@ docs/lineage/archived/{issue}-lld/
 
 ---
 
-## Commander Vimes: The Watch
+## Regression Guard
 
-[Commander Vimes](Dramatis-Personae#commander-vimes) guards the implementation workflow:
+The regression guard protects the implementation workflow:
 
-> *"Who watches the watchmen? We do."*
-
-The Watch provides:
 - Regression test execution before merge
 - Baseline comparison against main
 - Automatic issue creation for new failures

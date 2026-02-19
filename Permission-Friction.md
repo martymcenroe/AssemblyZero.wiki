@@ -1,6 +1,6 @@
 # Permission Friction
 
-> The #1 adoption blocker for AI coding assistants - and how AgentOS solves it
+> The #1 adoption blocker for AI coding assistants - and how AssemblyZero solves it
 
 ---
 
@@ -72,13 +72,13 @@ Result:  PROMPT (every command is new)
 
 ---
 
-## AgentOS Solutions
+## AssemblyZero Solutions
 
 ### 1. Dedicated Tools Instead of Bash
 
-The most friction comes from Bash command variations. AgentOS substitutes dedicated tools:
+The most friction comes from Bash command variations. AssemblyZero substitutes dedicated tools:
 
-| Bash Command | Friction Risk | AgentOS Alternative |
+| Bash Command | Friction Risk | AssemblyZero Alternative |
 |--------------|--------------|---------------------|
 | `cat file.py` | HIGH | Read tool (always auto-approved) |
 | `head -n 50 file.py` | HIGH | Read tool with `limit` |
@@ -228,7 +228,7 @@ Removes:
 
 ## Impact
 
-### Before AgentOS
+### Before AssemblyZero
 
 ```
 Typical developer day:
@@ -239,7 +239,7 @@ Typical developer day:
 - Plus context-switch cost: ~2 hours of degraded focus
 ```
 
-### After AgentOS
+### After AssemblyZero
 
 ```
 With friction optimization:

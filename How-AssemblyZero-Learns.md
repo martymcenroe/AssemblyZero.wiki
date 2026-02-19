@@ -1,4 +1,4 @@
-# How the AgentOS Learns
+# How AssemblyZero Learns
 
 > *"Give a man a fish and you feed him for a day. Teach a man to fish and you feed him for a lifetime."*
 
@@ -18,7 +18,7 @@ Every improvement requires human attention. The system doesn't learn from its mi
 
 ## The Self-Improvement Loop
 
-AgentOS introduces a **closed-loop learning system** where governance feedback automatically improves future work:
+AssemblyZero introduces a **closed-loop learning system** where governance feedback automatically improves future work:
 
 ```mermaid
 flowchart TD
@@ -190,8 +190,8 @@ flowchart TD
 
 ### Related
 
-- [#307 - Ponder Stibbons (The Compositor)](https://github.com/martymcenroe/AgentOS/issues/307)
-- [#308 - Verdict-to-AutoFix Pipeline](https://github.com/martymcenroe/AgentOS/issues/308)
+- [#307 - Ponder Stibbons (The Compositor)](https://github.com/martymcenroe/AssemblyZero/issues/307)
+- [#308 - Verdict-to-AutoFix Pipeline](https://github.com/martymcenroe/AssemblyZero/issues/308)
 
 ---
 
@@ -216,9 +216,9 @@ The goal: **Zero human intervention for routine improvements.**
 
 ## Why This Matters
 
-Most AI systems are static - they don't learn from deployment feedback. AgentOS is different:
+Most AI systems are static - they don't learn from deployment feedback. AssemblyZero is different:
 
-| Traditional AI | AgentOS |
+| Traditional AI | AssemblyZero |
 |----------------|---------|
 | Fixed prompts | Evolving templates |
 | Manual tuning | Automated pattern extraction |
@@ -248,4 +248,4 @@ poetry run python tools/verdict-analyzer.py recommend path/to/template.md --appl
 
 - [[Verdict Analyzer - Template Improvement from Gemini Verdicts]]
 - [[Unified Governance Workflow]]
-- [Issue #104](https://github.com/martymcenroe/AgentOS/issues/104) - Verdict Analyzer implementation
+- [Issue #104](https://github.com/martymcenroe/AssemblyZero/issues/104) - Verdict Analyzer implementation

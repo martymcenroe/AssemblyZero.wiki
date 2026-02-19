@@ -1,4 +1,4 @@
-# AgentOS
+# AssemblyZero
 
 ## Multi-Agent Orchestration Platform for Enterprise AI Development
 
@@ -6,7 +6,7 @@
 
 ```mermaid
 graph TD
-    subgraph Intent["THE GREAT GOD OM"]
+    subgraph Intent["HUMAN ORCHESTRATOR"]
         O["Human Intent<br/>& Oversight"]
     end
 
@@ -22,22 +22,22 @@ graph TD
         M["Requirements | Implementation<br/>Reports | Audit Trail"]
     end
 
-    subgraph Future["LANGGRAPH EVOLUTION"]
-        R["State Machines<br/>Checkpoints | Supervisors"]
+    subgraph LG["LANGGRAPH WORKFLOWS"]
+        W["5 State Machines<br/>SQLite Checkpointing"]
     end
 
-    O --> A
+    O --> W
+    W --> A
     A --> G
     G --> Gov
-    Gov --> R
-    R -.->|"Feedback Loop"| A
+    Gov -.->|"Feedback Loop"| A
 ```
 
 ---
 
 ## Production Evidence: 207 Issues, 159 Closed
 
-AgentOS isn't theoretical. It's been battle-tested through **207 issues** (159 closed, 48 open) in 27 days:
+AssemblyZero isn't theoretical. It's been battle-tested through **207 issues** (159 closed, 48 open) in 27 days:
 
 **[View Full Metrics Dashboard →](Metrics)**
 
@@ -82,7 +82,7 @@ Organizations run pilots. Developers love the tools. Then adoption plateaus at 1
 
 ## The Solution
 
-AgentOS provides that infrastructure layer:
+AssemblyZero provides that infrastructure layer:
 
 | Capability | What It Does | Enterprise Value |
 |------------|--------------|------------------|
@@ -98,15 +98,16 @@ AgentOS provides that infrastructure layer:
 ## For Different Audiences
 
 ### Engineering Leaders
-- [Why AgentOS?](For-Enterprise-Leaders-Why-AgentOS) - Business case, ROI, adoption strategy
+- [Why AssemblyZero?](For-Enterprise-Leaders-Why-AssemblyZero) - Business case, ROI, adoption strategy
 - [Measuring Productivity](Measuring-Productivity) - KPIs, dashboards, metrics that matter
 - [Security & Compliance](Security-Compliance) - What security teams need to approve
 
 ### Architects & Technical Leaders
-- [Multi-Agent Orchestration](Multi-Agent-Orchestration) - **The headline feature**
+- [Technical Architecture](Technical-Architecture) - **LLM invocation, LangGraph, codebase intelligence**
+- [Multi-Agent Orchestration](Multi-Agent-Orchestration) - The headline feature
 - [Gemini Verification](Gemini-Verification) - Claude + Gemini architecture
-- [LangGraph Evolution](LangGraph-Evolution) - **The roadmap** (state machines, checkpointing)
-- [How the AgentOS Learns](How-the-AgentOS-Learns) - Self-improving governance feedback loop
+- [LangGraph Evolution](LangGraph-Evolution) - The roadmap (state machines, checkpointing)
+- [How AssemblyZero Learns](How-AssemblyZero-Learns) - Self-improving governance feedback loop
 
 ### Developers
 - [Quick Start](Quick-Start) - 5-minute setup
@@ -121,65 +122,39 @@ AgentOS provides that infrastructure layer:
 
 ## Core Workflows
 
-AgentOS implements two primary governed workflows:
+AssemblyZero implements a three-stage pipeline from idea to merged code:
 
-### Requirements Workflow
 ```mermaid
-graph TD
-    I["Issue Created"]
-    L["Write LLD"]
-    G{"Gemini<br/>Review"}
-    R["Revise"]
-    A["APPROVED"]
-    C["Ready for<br/>Implementation"]
+graph LR
+    I["Idea"]
+    R["Requirements<br/>(10 nodes)"]
+    S["Impl Spec<br/>(7 nodes)"]
+    T["TDD Implementation<br/>(13 nodes)"]
+    P["PR + Merge"]
 
-    I --> L
-    L --> G
-    G -->|"BLOCK"| R
-    R --> G
-    G -->|"APPROVE"| A
-    A --> C
+    I --> R
+    R -->|"Approved LLD"| S
+    S -->|"Concrete Spec"| T
+    T -->|"Code + Tests"| P
 ```
 
-Design documents are reviewed by Gemini before any code is written. [Learn more](Requirements-Workflow)
+### Stage 1: Requirements Workflow
 
-### Implementation Workflow
-```mermaid
-graph TD
-    S["Start Coding"]
-    W["Create Worktree"]
-    I["Implement"]
-    T["Run Tests"]
-    R["Generate Reports"]
-    G{"Gemini<br/>Review"}
-    P["Create PR"]
-    M["Merge & Cleanup"]
+Drafts a Low-Level Design (LLD) and iterates with Gemini until approved. [Learn more](Requirements-Workflow)
 
-    S --> W
-    W --> I
-    I --> T
-    T --> R
-    R --> G
-    G -->|"BLOCK"| I
-    G -->|"APPROVE"| P
-    P --> M
-```
+### Stage 2: Implementation Spec
 
-Code is reviewed by Gemini before PR creation. [Learn more](Implementation-Workflow)
+Reads the approved LLD and the actual codebase, then produces a concrete implementation spec with current-state excerpts, line-level change instructions, and pattern references. Bridges the gap between "what to build" and "build it." [Learn more](The-Pipeline#stage-2-implementation-spec-workflow-new---304)
+
+### Stage 3: TDD Implementation
+
+Scaffolds failing tests (RED), implements code (GREEN), validates, and creates a PR. Gemini reviews before PR creation. [Learn more](Implementation-Workflow)
+
+### The Orchestrator (Coming)
+
+`poetry run python tools/orchestrate.py --issue <N>` — chains all three stages automatically. Point it at an issue number and walk away. With resume support: if any stage fails, restart from the failed stage without re-running earlier stages. [Learn more](The-Pipeline#the-orchestrator-305---coming-next)
 
 ---
-
-## Roadmap: LangGraph Evolution
-
-AgentOS is **production-ready today** with prompt-based orchestration. The roadmap transforms it into an enterprise-grade state machine platform:
-
-| Timeline | Milestone | Impact |
-|----------|-----------|--------|
-| **Q1 2026** | LangGraph state machines, checkpointing | Gates enforced, not suggested |
-| **Q2 2026** | Supervisor pattern, LangSmith observability | Autonomous task decomposition |
-| **Q3 2026** | Dynamic tool graphs, multi-tenant support | Scale to organizations |
-
-See: [LangGraph Evolution](LangGraph-Evolution) for the full technical vision.
 
 ---
 
@@ -192,26 +167,15 @@ Claude builds code. Gemini reviews it. This isn't just "two models" - it's adver
 We obsess over permission friction because it's the #1 adoption killer. Our friction logging protocol (Zugzwang) identifies patterns, and our tools auto-remediate them. [Learn more](Permission-Friction)
 
 ### 3. Self-Improving Governance
-The system learns from Gemini verdicts to improve templates automatically. 164 verdicts analyzed, 6 template sections added. [Learn more](How-the-AgentOS-Learns)
-
-### 4. Discworld Personas
-Every workflow has a [Discworld character](Dramatis-Personae) defining its philosophy. This isn't whimsy - it's intuitive system design. Vimes guards (regression tests), Lu-Tze sweeps (janitor), Brutha remembers (RAG).
+The system learns from Gemini verdicts to improve templates automatically. 164 verdicts analyzed, 6 template sections added. [Learn more](How-AssemblyZero-Learns)
 
 ---
 
-## The Cast
+## Culture: Discworld Personas
 
-| Persona | Function | Philosophy |
-|---------|----------|------------|
-| **[The Great God Om](The-Great-God-Om)** | Human Orchestrator | Pure Intent |
-| **Moist von Lipwig** | Pipeline Orchestration | Keep messages moving |
-| **Lord Vetinari** | Work Visibility | Information is power |
-| **Commander Vimes** | Regression Tests | Deep suspicion |
-| **Captain Angua** | External Intelligence | Sensory awareness |
-| **Brutha** | RAG Memory | Perfect recall |
-| **Lu-Tze** | Maintenance | Constant sweeping |
+Workflows are named after Terry Pratchett's Discworld characters — intuitive metaphors that make system behavior memorable. Vimes guards (regression tests), Lu-Tze sweeps (maintenance), Brutha remembers (RAG).
 
-[Full cast →](Dramatis-Personae)
+[Meet the full cast →](Dramatis-Personae)
 
 ---
 

@@ -1,4 +1,4 @@
-# Why AgentOS?
+# Why AssemblyZero?
 
 > The business case for multi-agent orchestration infrastructure
 
@@ -16,11 +16,11 @@ Your organization has AI coding assistant pilots running. Developers love them. 
 | **Training is fragmented** | Each team figures it out independently |
 | **Coordination is impossible** | Multiple agents conflict and duplicate work |
 
-AgentOS transforms "ad hoc tool usage" into "governed development platform."
+AssemblyZero transforms "ad hoc tool usage" into "governed development platform."
 
 ---
 
-## What AgentOS Provides
+## What AssemblyZero Provides
 
 ### 1. Multi-Agent Orchestration
 
@@ -69,7 +69,7 @@ Permission friction is the #1 adoption killer:
 - 15-20 approval prompts per hour = developers abandon the tool
 - 2-3 approval prompts per hour = sustainable productivity
 
-AgentOS reduces friction through:
+AssemblyZero reduces friction through:
 - Dedicated tools instead of Bash commands
 - Pattern learning and propagation
 - Spawned agent instructions
@@ -86,9 +86,9 @@ AgentOS reduces friction through:
 ```
 Developer cost: $75/hour fully-loaded
 Time saved with AI assistant: 2 hours/day (conservative)
-Friction cost without AgentOS: 1 hour/day (approval prompts + context switches)
+Friction cost without AssemblyZero: 1 hour/day (approval prompts + context switches)
 
-With AgentOS:
+With AssemblyZero:
 ├── Time saved: 2 hours/day
 ├── Friction eliminated: 1 hour/day
 ├── Net productivity: 3 hours/day × $75 = $225/day/developer
@@ -104,7 +104,7 @@ Net ROI: ($4,950 - $35) / $35 = 140x
 
 ### What Gets Measured
 
-| Metric | Before AgentOS | With AgentOS | Improvement |
+| Metric | Before AssemblyZero | With AssemblyZero | Improvement |
 |--------|----------------|--------------|-------------|
 | Cycle time | Baseline | -30% | Faster delivery |
 | Review iterations | 2.5 average | 1.5 average | -40% |
@@ -117,7 +117,7 @@ Net ROI: ($4,950 - $35) / $35 = 140x
 
 ### Why Not Just Use Raw Claude Code?
 
-| Capability | Raw Claude Code | Claude Code + AgentOS |
+| Capability | Raw Claude Code | Claude Code + AssemblyZero |
 |------------|-----------------|----------------------|
 | Multi-agent coordination | Manual | Automated |
 | Governance gates | None | Enforced |
@@ -138,7 +138,7 @@ Building equivalent infrastructure requires:
 - Documentation and training
 
 **Estimated build cost:** 6-12 months, 2-3 senior engineers
-**AgentOS:** Production-ready today
+**AssemblyZero:** Production-ready today
 
 ---
 
@@ -147,13 +147,13 @@ Building equivalent infrastructure requires:
 ### Phase 1: Pilot (Month 1)
 
 - Select 2-3 enthusiast developers
-- Install AgentOS on 1-2 projects
+- Install AssemblyZero on 1-2 projects
 - Establish baseline metrics
 - Identify friction patterns
 
 ### Phase 2: Team Rollout (Months 2-3)
 
-- Train full team on AgentOS patterns
+- Train full team on AssemblyZero patterns
 - Enable Gemini verification gates
 - Propagate learned patterns
 - Weekly friction reviews
@@ -171,7 +171,7 @@ Building equivalent infrastructure requires:
 
 ### The Pitch
 
-> "We have the infrastructure to scale AI coding assistants across engineering. AgentOS provides multi-agent orchestration, governance gates that satisfy security, and metrics that prove ROI. It's production-ready today, with a roadmap to enterprise-grade state machines via LangGraph."
+> "We have the infrastructure to scale AI coding assistants across engineering. AssemblyZero provides multi-agent orchestration, governance gates that satisfy security, and metrics that prove ROI. It's production-ready today, with a roadmap to enterprise-grade state machines via LangGraph."
 
 ### Key Talking Points
 
@@ -205,4 +205,4 @@ Building equivalent infrastructure requires:
 ## Contact
 
 For questions or demo requests, see the repository:
-[github.com/martymcenroe/AgentOS](https://github.com/martymcenroe/AgentOS)
+[github.com/martymcenroe/AssemblyZero](https://github.com/martymcenroe/AssemblyZero)

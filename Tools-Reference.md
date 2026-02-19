@@ -1,12 +1,12 @@
 # Tools Reference
 
-> AgentOS core tools for multi-agent orchestration, Gemini verification, and permission management
+> AssemblyZero core tools for multi-agent orchestration, Gemini verification, and permission management
 
 ---
 
 ## Overview
 
-AgentOS provides a suite of Python tools that enable enterprise-grade AI agent orchestration. These tools handle:
+AssemblyZero provides a suite of Python tools that enable enterprise-grade AI agent orchestration. These tools handle:
 
 - **Gemini Integration** - Credential rotation, retry logic, model validation
 - **Permission Management** - Friction tracking, permission propagation
@@ -154,7 +154,7 @@ poetry run python tools/zugzwang.py --clear
 poetry run python tools/agentos-permissions.py --audit --project Aletheia
 
 # Clean with dry-run
-poetry run python tools/agentos-permissions.py --clean --project AgentOS --dry-run
+poetry run python tools/agentos-permissions.py --clean --project AssemblyZero --dry-run
 
 # Quick check for cleanup scripts
 poetry run python tools/agentos-permissions.py --quick-check --project Aletheia
@@ -180,7 +180,7 @@ These are NEVER allowed in deny lists (automatically removed):
 **Purpose:** Generate concrete configs from parameterized templates.
 
 **How It Works:**
-1. Reads templates from `AgentOS/.claude/templates/`
+1. Reads templates from `AssemblyZero/.claude/templates/`
 2. Reads variables from project's `.claude/project.json`
 3. Outputs concrete configs to project's `.claude/` directory
 
@@ -211,18 +211,18 @@ Templates use `{{VARIABLE}}` syntax. Common variables:
 
 ### agentos_config.py
 
-**Purpose:** Centralized configuration management for AgentOS paths.
+**Purpose:** Centralized configuration management for AssemblyZero paths.
 
 **Usage in Python:**
 ```python
 from agentos_config import config
 
 # Get paths in Windows format
-root = config.agentos_root()           # C:\Users\...\AgentOS
+root = config.agentos_root()           # C:\Users\...\AssemblyZero
 projects = config.projects_root()       # C:\Users\...\Projects
 
 # Get paths in Unix format (for Bash)
-root_unix = config.agentos_root_unix()  # /c/Users/.../AgentOS
+root_unix = config.agentos_root_unix()  # /c/Users/.../AssemblyZero
 ```
 
 **Configuration File:** `~/.agentos/config.json`
@@ -233,7 +233,7 @@ root_unix = config.agentos_root_unix()  # /c/Users/.../AgentOS
 
 ### agentos-harvest.py
 
-**Purpose:** Scan child projects to discover patterns that should be promoted to AgentOS.
+**Purpose:** Scan child projects to discover patterns that should be promoted to AssemblyZero.
 
 Part of the bidirectional sync architecture - patterns emerge in projects, get harvested, and promoted to core.
 
@@ -250,7 +250,7 @@ poetry run python tools/agentos-harvest.py --format json
 ```
 
 **What It Finds:**
-- Commands that exist in child projects but not AgentOS
+- Commands that exist in child projects but not AssemblyZero
 - Tools that have been duplicated
 - Permissions that should be elevated
 - CLAUDE.md patterns worth generalizing
@@ -295,7 +295,7 @@ poetry run python tools/agentos-harvest.py --format json
 Always run tools through Poetry to ensure correct dependencies:
 
 ```bash
-poetry run --directory /c/Users/mcwiz/Projects/AgentOS python /c/Users/mcwiz/Projects/AgentOS/tools/TOOL_NAME.py [args]
+poetry run --directory /c/Users/mcwiz/Projects/AssemblyZero python /c/Users/mcwiz/Projects/AssemblyZero/tools/TOOL_NAME.py [args]
 ```
 
 ### Path Formats
@@ -324,5 +324,5 @@ poetry run python tools/gemini-retry.py --prompt "..." --model gemini-3-pro-prev
 
 - [Gemini Verification](Gemini-Verification) - How Gemini integration works
 - [Permission Friction](Permission-Friction) - Why friction tracking matters
-- [Quick Start](Quick-Start) - Getting started with AgentOS
+- [Quick Start](Quick-Start) - Getting started with AssemblyZero
 - [Audits Catalog](Audits-Catalog) - Available governance audits

@@ -20,18 +20,18 @@
 
 ### Architecture
 
-- [Dramatis Personae](Dramatis-Personae)
+- [Technical Architecture](Technical-Architecture)
 - [Multi-Agent Orchestration](Multi-Agent-Orchestration)
 - [Gemini Verification](Gemini-Verification)
 - [Governance Gates](Governance-Gates)
-- [How the AssemblyZero Learns](How-the-AssemblyZero-Learns)
+- [How AssemblyZero Learns](How-AssemblyZero-Learns)
 - [LangGraph Evolution](LangGraph-Evolution)
 
 ---
 
 ### Core Workflows
 
-- [The Pipeline](The-Pipeline) (Issue → Code)
+- [The Pipeline](The-Pipeline) (Idea → Code)
 - [Requirements Workflow](Requirements-Workflow)
 - [Implementation Spec](The-Pipeline#stage-2-implementation-spec-workflow-new---304)
 - [Implementation Workflow](Implementation-Workflow)
@@ -39,11 +39,11 @@
 
 ---
 
-### Intelligence Layer
+### Context & Intelligence
 
-- [Hex (Codebase)](Hex-Codebase-Intelligence)
-- [Ponder Stibbons](Ponder-Stibbons)
-- [History Monks](History-Monks)
+- [Codebase Intelligence](Hex-Codebase-Intelligence)
+- [Mechanical Validation](Ponder-Stibbons)
+- [Historical Intelligence](History-Monks)
 
 ---
 
@@ -74,6 +74,7 @@
 
 ---
 
-### Chronicles
+### Culture
 
+- [Dramatis Personae](Dramatis-Personae)
 - [Claude's World](Claudes-World)

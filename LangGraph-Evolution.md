@@ -6,7 +6,7 @@
 
 ## Vision
 
-AgentOS is **production-ready today** with prompt-based orchestration. The LangGraph evolution transforms it from sophisticated scripting into an enterprise agentic platform with:
+AssemblyZero already uses LangGraph state machines and SQLite checkpointing in production (Phases 1-2 complete). The remaining evolution transforms it into a fully autonomous enterprise agentic platform with:
 
 - **Enforced state machines** - Gates are impossible to skip, not just discouraged
 - **Checkpoint recovery** - Long tasks survive interruptions
@@ -30,7 +30,7 @@ This is the infrastructure layer that enterprises need to scale AI coding assist
 
 ---
 
-## Phase 1: State Machine Formalization (Q1 2026)
+## Phase 1: State Machine Formalization (Q1 2026) — COMPLETE
 
 ### The Problem
 
@@ -109,7 +109,7 @@ workflow.add_conditional_edges(
 
 ---
 
-## Phase 2: Checkpointing & Recovery (Q1 2026)
+## Phase 2: Checkpointing & Recovery (Q1 2026) — COMPLETE
 
 ### The Problem
 
@@ -246,7 +246,7 @@ result = supervisor.invoke({
 # 4. Collects results and reports back
 ```
 
-**Why this matters for RealPage:**
+**Why this matters for enterprise teams:**
 - Scale from "one person orchestrates" to "system orchestrates"
 - Human becomes strategic reviewer, not tactical router
 - Complex epics decompose automatically
@@ -438,7 +438,7 @@ Each phase can be adopted independently. Organizations can run prompt-based and 
 | "Hard to scale to teams" | Multi-tenant orchestration |
 | "Security can't approve" | Enforced gates + full observability |
 
-**Bottom line:** AgentOS is production-ready TODAY. The LangGraph evolution transforms it from "sophisticated scripting" into "enterprise agentic platform" - the infrastructure that scales AI coding assistants across engineering organizations.
+**Bottom line:** AssemblyZero already runs 5 LangGraph state machines with SQLite checkpointing in production. The remaining evolution (Phases 3-5) adds autonomous task decomposition, full observability, and dynamic tool selection — the infrastructure that scales AI coding assistants across engineering organizations.
 
 ---
 

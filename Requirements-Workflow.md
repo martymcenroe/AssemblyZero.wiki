@@ -1,7 +1,5 @@
 # Requirements Workflow
 
-> *"Measure twice, cut once. In software: design twice, code once."*
-
 The Requirements Workflow ensures every significant change has a reviewed design before implementation begins.
 
 ---
@@ -16,7 +14,7 @@ graph TD
 
     subgraph Draft["DRAFT PHASE"]
         L["Claude Writes LLD"]
-        P["Ponder Auto-Fixes<br/>(Mechanical Issues)"]
+        P["Mechanical Validation<br/>(Auto-Fix Issues)"]
     end
 
     subgraph Review["REVIEW PHASE"]
@@ -195,7 +193,7 @@ Based on 164 verdicts analyzed:
 | After 2 revisions | 90% |
 | After 3+ revisions | 99% |
 
-**The 22% first-pass rate is improving** as the [self-improvement loop](How-the-AgentOS-Learns) adds sections to templates based on common block reasons.
+**The 22% first-pass rate is improving** as the [self-improvement loop](How-AssemblyZero-Learns) adds sections to templates based on common block reasons.
 
 ---
 
@@ -241,7 +239,7 @@ The waiver is logged in the lineage for audit purposes.
 
 - [Implementation Workflow](Implementation-Workflow) - What happens after LLD approval
 - [Governance Gates](Governance-Gates) - All gates explained
-- [How the AgentOS Learns](How-the-AgentOS-Learns) - Template improvement from verdicts
+- [How AssemblyZero Learns](How-AssemblyZero-Learns) - Template improvement from verdicts
 - [Ponder Stibbons](Ponder-Stibbons) - Mechanical auto-fix layer
 
 ---

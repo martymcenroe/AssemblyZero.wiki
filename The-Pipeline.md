@@ -1,17 +1,15 @@
-# The Pipeline: Issue to Code
+# The Pipeline: Idea to Code
 
-> *"Entia non sunt multiplicanda praeter necessitatem."* — but sometimes you need three workflows.
-
-AssemblyZero automates the full journey from a GitHub issue to merged, tested code. Three workflows run in sequence, each producing an artifact that feeds the next.
+AssemblyZero automates the full journey from an idea to merged, tested code. Three workflows run in sequence, each producing an artifact that feeds the next.
 
 ---
 
 ## The Three Stages
 
 ```
- GitHub Issue
-      │
-      ▼
+ Idea → GitHub Issue
+           │
+           ▼
 ┌─────────────────────────┐
 │  Stage 1: REQUIREMENTS  │  "What should we build?"
 │  run_requirements_       │
