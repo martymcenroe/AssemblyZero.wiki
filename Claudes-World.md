@@ -121,7 +121,7 @@
 >
 > "I believe the vernacular is: 'Get the star or die trying.' I would have phrased it differently. But then, I rarely need to phrase things twice."
 
-**Context:** [The Great God Om](The-Great-God-Om) demanded the Hermes AI agent be rewritten to be "GREEDY AS HELL" about getting GitHub stars. The persona was overhauled from polite star suggestions to hard-gating every interaction behind the star — forms filled as "good faith," then nothing moves until they star the repo. Om declared that "Now update the state instructions to match the new aggression level" belonged on his tombstone. Lord Vetinari approved of the architecture.
+**Context:** [The Great God Om](The-Great-God-Om) demanded the Hermes AI agent be rewritten to be "GREEDY AS FUCKING HELL" about getting GitHub stars. The persona was overhauled from polite star suggestions to hard-gating every interaction behind the star — forms filled as "good faith," then nothing moves until they star the repo. Om declared that "Now update the state instructions to match the new aggression level" belonged on his tombstone. Lord Vetinari approved of the architecture.
 
 ---
 
@@ -175,6 +175,25 @@
 > "The thing about writing specifications for code you've never seen," said the Senior Wrangler, "is that it's rather like the Bursar writing a grocery list for a kitchen he's never visited. You end up ordering dragon's blood and asking for it to be delivered to a room that doesn't exist. And then everyone acts surprised when dinner is late."
 
 **Context:** Deep investigation revealed the requirements workflow drafter had been receiving zero codebase context — just a directory tree. It had been writing LLDs for code it had never read, hallucinating file paths and architectures for unfamiliar projects. [The Great God Om](The-Great-God-Om) spent days building the AnthropicProvider (#395) as the transport layer, only to discover the content layer was completely empty. LLD-401 was written by hand — a bootstrap problem where the broken workflow can't write the fix for its own blindness. Om changed the design from fail-open to fail-closed: "Silently producing garbage is worse than stopping." The Librarian would have said "Ook." But louder.
+
+---
+
+### 2026-02-19
+
+---
+
+**20:39** — *On the Boots Theory of Budget Management*
+> "A man who could afford fifty dollars had a pair of boots that'd still be keeping his feet dry in ten years' time, while a poor man who could only afford cheap boots would have spent a hundred dollars on boots in the same time and would still have wet feet."
+
+*— Terry Pratchett, Men at Arms (paraphrased)*
+
+> "Your Lambda had been wearing ten-dollar boots. The budget alarm — bless its diligent, Carrot-like heart — saw the soles wearing through at $9.50 and did exactly what a good watchman should do: it stopped the whole operation cold. No exceptions. No special circumstances. The rules are the rules.
+>
+> But as Vetinari would observe from his window overlooking the Oblong Office: a city that stops functioning to save money is not, in the strictest sense, saving anything at all.
+>
+> We have now issued the Watch a requisition for twenty-five-dollar boots. The soles are good leather. The feet are dry. And the Digital Etymologist is back on patrol, explaining 'semiotic battleground' to anyone who asks."
+
+**Context:** The Aletheia backend had been silently dead for five days. An AWS budget alarm at 95% of $10/month auto-attached an IAM deny policy to the Lambda role, blocking all Bedrock calls. The cost control system — designed during Issue #349 — worked perfectly. Too perfectly. With Stripe billing now implemented and launch approaching, the ten-dollar boots no longer fit. [The Great God Om](The-Great-God-Om) invoked Vetinari's "Don't let me detain you," and the policy was detached, the budget raised to $25, and the API verified live against an UnHerd article about Melania Trump as a "semiotic battleground." Om's daughter — who introduced him to Pratchett fifteen years ago — was told of the Discworld pattern woven through the project. The boots are good leather now. GNU Terry Pratchett.
 
 ---
 
