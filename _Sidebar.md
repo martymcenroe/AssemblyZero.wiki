@@ -20,30 +20,29 @@
 
 ### Architecture
 
-- [Technical Architecture](Technical-Architecture)
+- [Dramatis Personae](Dramatis-Personae)
 - [Multi-Agent Orchestration](Multi-Agent-Orchestration)
 - [Gemini Verification](Gemini-Verification)
 - [Governance Gates](Governance-Gates)
-- [How AssemblyZero Learns](How-AssemblyZero-Learns)
+- [How the AssemblyZero Learns](How-the-AssemblyZero-Learns)
 - [LangGraph Evolution](LangGraph-Evolution)
 
 ---
 
 ### Core Workflows
 
-- [The Pipeline](The-Pipeline) (Idea → Code)
+- [The Pipeline](The-Pipeline) (Issue → Code)
 - [Requirements Workflow](Requirements-Workflow)
-- [Implementation Spec](The-Pipeline#stage-2-implementation-spec-workflow-new---304)
 - [Implementation Workflow](Implementation-Workflow)
 - [The Scout](The-Scout-External-Intelligence-Gathering-Workflow)
 
 ---
 
-### Context & Intelligence
+### Intelligence Layer
 
-- [Codebase Intelligence](Hex-Codebase-Intelligence)
-- [Mechanical Validation](Ponder-Stibbons)
-- [Historical Intelligence](History-Monks)
+- [Hex (Codebase)](Hex-Codebase-Intelligence)
+- [Ponder Stibbons](Ponder-Stibbons)
+- [History Monks](History-Monks)
 
 ---
 
@@ -51,6 +50,25 @@
 
 - [Permission Friction](Permission-Friction)
 - [Verdict Analyzer](Verdict-Analyzer---Template-Improvement-from-Gemini-Verdicts)
+
+---
+
+### Observability & Operations
+
+- [Observability & Monitoring](Observability-and-Monitoring)
+- [Cost Management](Cost-Management)
+
+---
+
+### Safety & Guardrails
+
+- [Safety & Guardrails](Safety-and-Guardrails)
+
+---
+
+### Orchestration
+
+- [End-to-End Pipeline](End-to-End-Orchestration)
 
 ---
 
@@ -74,7 +92,6 @@
 
 ---
 
-### Culture
+### Chronicles
 
-- [Dramatis Personae](Dramatis-Personae)
 - [Claude's World](Claudes-World)
