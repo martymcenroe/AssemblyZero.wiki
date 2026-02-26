@@ -19,14 +19,14 @@ This is the infrastructure layer that enterprises need to scale AI coding assist
 
 ## Current State vs. Future State
 
-| Capability | Current (Prompt-Based) | Future (LangGraph) |
-|------------|------------------------|---------------------|
-| **Governance gates** | CLAUDE.md instructions | State machine enforcement |
-| **Context survival** | Lost on compaction | Checkpointed to database |
-| **Task routing** | Human assigns manually | Supervisor auto-routes |
-| **Metrics** | Log parsing | LangSmith dashboards |
-| **Multi-tenant** | Single user | Organization-wide |
-| **Failure recovery** | Manual restart | Auto-resume |
+| Capability | Before (Prompt-Based) | Now (LangGraph — SHIPPED) | Next (Phases 3-5) |
+|------------|----------------------|---------------------------|-------------------|
+| **Governance gates** | CLAUDE.md instructions | **State machine enforcement** | Supervisor-managed |
+| **Context survival** | Lost on compaction | **Checkpointed to disk/DB** | LangSmith traces |
+| **Task routing** | Human assigns manually | **Pipeline auto-routes by stage** | Supervisor auto-decomposes |
+| **Metrics** | Log parsing | **Structured LLM logging + telemetry** | LangSmith dashboards |
+| **Multi-tenant** | Single user | Single user | Organization-wide |
+| **Failure recovery** | Manual restart | **--resume-from any stage** | Auto-resume after cooldown |
 
 ---
 
@@ -438,7 +438,7 @@ Each phase can be adopted independently. Organizations can run prompt-based and 
 | "Hard to scale to teams" | Multi-tenant orchestration |
 | "Security can't approve" | Enforced gates + full observability |
 
-**Bottom line:** AssemblyZero already runs 5 LangGraph state machines with SQLite checkpointing in production. The remaining evolution (Phases 3-5) adds autonomous task decomposition, full observability, and dynamic tool selection — the infrastructure that scales AI coding assistants across engineering organizations.
+**Bottom line:** AssemblyZero runs 5 LangGraph state machines in production with file-based state persistence, file-based locking, and full resumability. The end-to-end orchestrator (Triage → LLD → Spec → TDD → PR) processes issues autonomously with retry logic, human gates, and multi-framework test support. See [End-to-End Orchestration](End-to-End-Orchestration) for the shipped pipeline. The remaining evolution (Phases 3-5) adds autonomous task decomposition, LangSmith dashboards, and dynamic tool selection — the infrastructure that scales AI coding assistants across engineering organizations.
 
 ---
 

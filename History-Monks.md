@@ -179,13 +179,19 @@ In AssemblyZero, this happens when:
 
 ## Implementation Status
 
-| Component | Status |
-|-----------|--------|
-| Issue | [#91](https://github.com/martymcenroe/AssemblyZero/issues/91) |
-| Duplicate detection | Planned |
-| Similar issue search | Planned |
-| Lessons learned DB | Planned |
-| Pattern library | Planned |
+| Component | Status | Notes |
+|-----------|--------|-------|
+| Issue | [#91](https://github.com/martymcenroe/AssemblyZero/issues/91) | |
+| Lineage archival | **Shipped** | Per-issue directories with sequential numbered files |
+| Verdict pattern analysis | **Shipped** | Scans historical Gemini verdicts, extracts recurring patterns |
+| Workflow audit JSONL | **Shipped** | Central event log across all executions |
+| Cross-project metrics | **Shipped** | PyGithub collection, approval rate computation |
+| Duplicate detection | Planned | Needs semantic similarity (vector search) |
+| Similar issue search | Planned | Needs embeddings across 310+ closed issues |
+| Lessons learned DB | Planned | Structured storage of post-mortems |
+| Pattern library | Planned | Common solutions indexed for retrieval |
+
+**What's shipped** is structured retrieval — looking up lineage by issue number and scanning verdicts by file pattern. **What's planned** is semantic retrieval — finding similar past issues using embedding similarity. See [Hex: Codebase Intelligence](Hex-Codebase-Intelligence#whats-shipped-vs-whats-planned) for the RAG roadmap.
 
 ---
 

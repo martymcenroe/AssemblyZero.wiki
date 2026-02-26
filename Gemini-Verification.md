@@ -61,6 +61,27 @@ graph TD
 
 ---
 
+## Five Layers of Quality Evaluation
+
+Gemini verification is layer 3 in a five-layer evaluation stack, ordered from cheapest to most expensive:
+
+```mermaid
+graph LR
+    L1["Layer 1<br/>Mechanical Validation<br/>Free, instant<br/>AST, exit codes, anti-stub"] --> L2["Layer 2<br/>Test Execution<br/>Free, seconds<br/>pytest/Playwright/Jest"] --> L3["Layer 3<br/>Adversarial Review<br/>API cost<br/>Gemini reviews Claude"] --> L4["Layer 4<br/>Model Verification<br/>Built-in<br/>Confirm actual = requested"] --> L5["Layer 5<br/>Verdict Pattern Analysis<br/>Periodic<br/>Learn from failures"]
+```
+
+| Layer | Cost | Speed | What It Catches |
+|-------|------|-------|----------------|
+| **1. Mechanical validation** | Free | Instant | Stubs, syntax errors, path violations, empty implementations |
+| **2. Test execution** | Free | Seconds | Wrong behavior, missing functionality, regressions |
+| **3. Adversarial review** | API cost | ~30s | Design flaws, security issues, missing edge cases, over-engineering |
+| **4. Model verification** | Built-in | Instant | Silent model downgrades (API returns cheaper model than requested) |
+| **5. Verdict analysis** | Periodic | Background | Recurring failure patterns → template improvements for next cycle |
+
+Each layer catches what the previous ones miss. Mechanical validation is fast but shallow — it knows the code *compiles* but not that it's *correct*. Test execution confirms behavior but not design quality. Adversarial review catches design issues but is expensive. The system runs cheaper checks first and escalates only when needed.
+
+---
+
 ## Why Multi-Model?
 
 ### 1. Adversarial Verification

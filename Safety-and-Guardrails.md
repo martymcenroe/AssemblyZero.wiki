@@ -290,6 +290,44 @@ The innermost layer (code validation) is fastest and cheapest. Each outer layer 
 
 ---
 
+## Hallucination Prevention
+
+The core insight: **you can't reliably detect hallucinations in generated text, but you can detect hallucinations in generated code** — because code can be executed.
+
+### Execution-Based Verification
+
+Generated code is actually *run*, not just reviewed:
+- If the model hallucinates an import that doesn't exist, **pytest exit code 4** (collection error) catches it and routes back to re-scaffold
+- If the model claims it implemented a feature but the test fails, **exit code 1** routes back to re-implement
+- If tests hang from hallucinated infinite loops, the **subprocess timeout** (-1) catches it
+
+### Structural Verification
+
+AST analysis detects "code that looks right but does nothing":
+- `NotImplementedError` — unimplemented method stubs
+- `pass` statements — empty function bodies
+- Trivial returns (`return None`, `return 0`) — placeholder implementations
+- File path validation — the model can only write to paths declared in the LLD. Phantom file references are blocked
+
+### Context Grounding
+
+Every mechanism forces the model to work from facts, not imagination:
+- **LLD injection** — the full design document is injected into every TDD iteration, anchoring the model to the design
+- **Test output feedback** — the actual pytest output from the previous iteration is fed back, forcing the model to address real failures rather than imagined ones
+- **Accumulated context** — completed implementation files from prior iterations are carried forward, so the model sees what it already built
+
+### Adversarial Cross-Model Verification
+
+A different model family (Gemini) reviews Claude's work. Cross-model review catches confident-sounding but wrong solutions that self-review would miss. Different training data means different blind spots — what one hallucinates, the other questions.
+
+### Mechanical Limits
+
+- **Max iteration caps** prevent the model from endlessly "trying harder" at a wrong approach
+- **Stagnation detection** halts when pass count or coverage doesn't improve — the model isn't "almost there," it's stuck
+- **Two-Strike Rule** — same approach, same result, twice → stop. Don't burn tokens on a third attempt
+
+---
+
 ## Related
 
 - [Observability & Monitoring](Observability-and-Monitoring) — Telemetry and audit trails

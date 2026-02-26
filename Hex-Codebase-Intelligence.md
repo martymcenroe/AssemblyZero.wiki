@@ -159,15 +159,46 @@ Instead of inventing new patterns, agents follow existing conventions.
 
 ---
 
-## Implementation Status
+## What's Shipped vs. What's Planned
 
-| Component | Status |
-|-----------|--------|
-| Issue | [#92](https://github.com/martymcenroe/AssemblyZero/issues/92) |
-| AST indexing | In design |
-| Signature extraction | Planned |
-| Code embeddings | Planned |
-| RAG integration | Planned |
+### Shipped: Structured Retrieval
+
+AssemblyZero uses **structured document retrieval** — not embedding-based RAG — for its code generation pipeline. This is a deliberate architectural choice:
+
+| Mechanism | What It Does | Status |
+|-----------|-------------|--------|
+| **LLD injection** | Full design document injected into every TDD iteration | **Production** |
+| **Artifact passing** | Each pipeline stage receives typed artifacts from previous stages | **Production** |
+| **AST completeness analysis** | Anti-stub detection via AST parsing (NotImplementedError, pass, trivial returns) | **Production** |
+| **File path validation** | Enforces LLD-declared paths, blocks phantom file references | **Production** |
+| **Test output feedback** | Previous iteration's pytest output fed back as context | **Production** |
+| **Lineage retrieval** | Sequential numbered files per issue for full reconstructability | **Production** |
+| **Verdict pattern analysis** | Scans historical Gemini verdicts for recurring patterns | **Production** |
+
+### Why Structured Retrieval (Not Vector Search)
+
+For a code generation pipeline, you need the *right* context, not the *most similar* context:
+
+| Need | Structured Retrieval | Vector RAG |
+|------|---------------------|------------|
+| "Give me this issue's LLD" | Direct path lookup — instant, exact | Unnecessary similarity search |
+| "What failed last iteration?" | Read test output file — deterministic | Would return "similar" failures, not *this* failure |
+| "What files did I already implement?" | Scan worktree — complete | Might miss files with unusual names |
+| "Have we solved this before?" | **Gap** — keyword search only | **Would excel** — semantic similarity across 310+ issues |
+
+The pipeline knows *exactly* what it needs because the stage structure defines it. Embeddings add value for cross-issue intelligence — finding similar past solutions when starting new work.
+
+### Planned: Embedding-Based Intelligence
+
+| Component | Status | Value |
+|-----------|--------|-------|
+| Issue | [#92](https://github.com/martymcenroe/AssemblyZero/issues/92) | |
+| Code embeddings | Planned | Find similar code patterns across codebase |
+| Semantic issue search | Planned | "Have we solved this before?" with fuzzy matching |
+| AST-based indexing | Planned | Function/class/caller relationships |
+| Cross-repo RAG | Planned | Intelligence across AssemblyZero, Aletheia, Talos |
+
+When we build this, the evaluation criteria for a vector database will be: operational simplicity (single machine, not a cluster), Python SDK quality, and metadata filtering alongside similarity search. Leading candidates: **pgvector** (familiar PostgreSQL, low ops overhead) or **ChromaDB** (lightweight, good Python SDK).
 
 ---
 

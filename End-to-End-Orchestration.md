@@ -101,6 +101,48 @@ class StageResult(TypedDict):
 
 ---
 
+## Context Flow & Memory
+
+The pipeline manages context at three timescales:
+
+```mermaid
+graph TD
+    subgraph Within["Within a Workflow Run"]
+        S1["Stage N produces artifact"] --> S2["Stage N+1 receives artifact as input"]
+        S2 --> S3["TDD loop accumulates<br/>implementation files across iterations"]
+    end
+
+    subgraph Across["Across Workflow Runs"]
+        P1["State persisted to disk<br/>after every stage"] --> P2["--resume-from restarts<br/>from any stage"]
+        P3["Per-issue lineage directory<br/>captures every prompt,<br/>response, and verdict"]
+    end
+
+    subgraph Sessions["Across Sessions"]
+        L1["Workflow audit JSONL<br/>records all executions"] --> L2["Verdict analyzer extracts<br/>patterns from BLOCK verdicts"]
+        L2 --> L3["Template improvements<br/>fed into next cycle"]
+    end
+```
+
+### Within a Run: Artifact Passing
+
+Each stage produces a typed artifact that feeds the next:
+- **Triage** produces `issue_brief_path` → consumed by **LLD** as context
+- **LLD** produces `lld_path` → injected into every **TDD iteration** as the design anchor
+- **Spec** produces `spec_path` → consumed by **Impl** for implementation guidance
+- **Impl** accumulates test output + implementation files across iterations — each iteration sees what the model already built
+
+The TDD loop is especially context-rich: the full LLD, all completed files, test output from the previous iteration, and any `--context` files are injected every iteration. This prevents the model from "forgetting" what it already implemented.
+
+### Across Runs: Persistent State
+
+State snapshots at `.assemblyzero/orchestrator/state/{issue}.json` survive process crashes. Per-issue lineage directories (`docs/lineage/active/{issue}-testing/`) capture sequentially numbered files — every prompt sent, every response received, every verdict issued. This provides full reconstructability for post-mortems.
+
+### Across Sessions: Learning Loop
+
+The verdict analyzer scans historical Gemini BLOCK verdicts, extracts recurring patterns, and recommends template additions. 164 verdicts analyzed → 6 template sections added. The system's prompts literally improve from its own review feedback. See [How AssemblyZero Learns](How-AssemblyZero-Learns).
+
+---
+
 ## Resumability
 
 State is persisted to disk after every stage completion:
