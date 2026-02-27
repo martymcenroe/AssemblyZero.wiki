@@ -1,15 +1,17 @@
-# The Pipeline: Idea to Code
+# The Pipeline: Idea to Tested and Deployed Code
 
-AssemblyZero automates the full journey from an idea to merged, tested code. Three workflows run in sequence, each producing an artifact that feeds the next.
+> *"Entia non sunt multiplicanda praeter necessitatem."* — but sometimes you need three workflows.
+
+AssemblyZero automates the full journey from an idea to tested, reviewed, and merged code. Three workflows run in sequence, each producing an artifact that feeds the next.
 
 ---
 
 ## The Three Stages
 
 ```
- Idea → GitHub Issue
-           │
-           ▼
+ GitHub Issue
+      │
+      ▼
 ┌─────────────────────────┐
 │  Stage 1: REQUIREMENTS  │  "What should we build?"
 │  run_requirements_       │
