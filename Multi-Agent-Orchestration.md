@@ -107,7 +107,7 @@ Three mandatory checkpoints:
 | **Implementation Review** | Before PR creation | Gemini reviews code changes |
 | **Report Generation** | Before merge | Auto-generate implementation docs |
 
-These gates are now **enforced through LangGraph state machines** — structurally impossible to skip. The [End-to-End Pipeline](End-to-End-Orchestration) routes issues through all five stages with retry logic, human gates, and persistent state.
+These gates are **enforced** through LangGraph state machines — the graph topology has no edge that bypasses review, making gates structurally impossible to skip.
 
 ---
 
@@ -197,15 +197,17 @@ graph LR
 
 ---
 
-## LangGraph Integration (SHIPPED)
+## Evolution: LangGraph Integration
 
-LangGraph state machines are now production:
-- **State machine enforcement** — gates are structurally impossible to skip (no edge exists to bypass review)
-- **Persistent state** — `OrchestrationState` saved after every stage, resumable via `--resume-from`
-- **File-based locking** — prevents concurrent runs on the same issue
-- **Multi-framework TDD** — auto-detects pytest/Playwright/Jest/Vitest
+The current prompt-based orchestration works but has limitations:
+- Gates can theoretically be skipped
+- No persistent state across sessions
+- Human must remember agent assignments
 
-See [End-to-End Orchestration](End-to-End-Orchestration) for the full pipeline and [LangGraph Evolution](LangGraph-Evolution) for the remaining roadmap (supervisor pattern, LangSmith, dynamic tools).
+The [LangGraph Evolution](LangGraph-Evolution) addresses these:
+- State machines make gates **impossible to skip**
+- Checkpointing survives session interruption
+- Supervisor pattern enables autonomous task decomposition
 
 ---
 

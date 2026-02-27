@@ -6,7 +6,7 @@
 
 ## Vision
 
-AssemblyZero already uses LangGraph state machines and SQLite checkpointing in production (Phases 1-2 complete). The remaining evolution transforms it into a fully autonomous enterprise agentic platform with:
+AssemblyZero is **production-ready today** with prompt-based orchestration. The LangGraph evolution transforms it from sophisticated scripting into an enterprise agentic platform with:
 
 - **Enforced state machines** - Gates are impossible to skip, not just discouraged
 - **Checkpoint recovery** - Long tasks survive interruptions
@@ -19,18 +19,18 @@ This is the infrastructure layer that enterprises need to scale AI coding assist
 
 ## Current State vs. Future State
 
-| Capability | Before (Prompt-Based) | Now (LangGraph — SHIPPED) | Next (Phases 3-5) |
-|------------|----------------------|---------------------------|-------------------|
-| **Governance gates** | CLAUDE.md instructions | **State machine enforcement** | Supervisor-managed |
-| **Context survival** | Lost on compaction | **Checkpointed to disk/DB** | LangSmith traces |
-| **Task routing** | Human assigns manually | **Pipeline auto-routes by stage** | Supervisor auto-decomposes |
-| **Metrics** | Log parsing | **Structured LLM logging + telemetry** | LangSmith dashboards |
-| **Multi-tenant** | Single user | Single user | Organization-wide |
-| **Failure recovery** | Manual restart | **--resume-from any stage** | Auto-resume after cooldown |
+| Capability | Current (Prompt-Based) | Future (LangGraph) |
+|------------|------------------------|---------------------|
+| **Governance gates** | CLAUDE.md instructions | State machine enforcement |
+| **Context survival** | Lost on compaction | Checkpointed to database |
+| **Task routing** | Human assigns manually | Supervisor auto-routes |
+| **Metrics** | Log parsing | LangSmith dashboards |
+| **Multi-tenant** | Single user | Organization-wide |
+| **Failure recovery** | Manual restart | Auto-resume |
 
 ---
 
-## Phase 1: State Machine Formalization (Q1 2026) — COMPLETE
+## Phase 1: State Machine Formalization (Q1 2026)
 
 ### The Problem
 
@@ -109,7 +109,7 @@ workflow.add_conditional_edges(
 
 ---
 
-## Phase 2: Checkpointing & Recovery (Q1 2026) — COMPLETE
+## Phase 2: Checkpointing & Recovery (Q1 2026)
 
 ### The Problem
 
@@ -246,7 +246,7 @@ result = supervisor.invoke({
 # 4. Collects results and reports back
 ```
 
-**Why this matters for enterprise teams:**
+**Why this matters for enterprise adoption:**
 - Scale from "one person orchestrates" to "system orchestrates"
 - Human becomes strategic reviewer, not tactical router
 - Complex epics decompose automatically
@@ -276,7 +276,7 @@ import os
 # Enable tracing
 os.environ["LANGCHAIN_TRACING_V2"] = "true"
 os.environ["LANGCHAIN_API_KEY"] = "..."
-os.environ["LANGCHAIN_PROJECT"] = "agentos-production"
+os.environ["LANGCHAIN_PROJECT"] = "assemblyzero-production"
 
 # Every agent action is now traced automatically
 # No code changes needed - just environment variables
@@ -438,7 +438,7 @@ Each phase can be adopted independently. Organizations can run prompt-based and 
 | "Hard to scale to teams" | Multi-tenant orchestration |
 | "Security can't approve" | Enforced gates + full observability |
 
-**Bottom line:** AssemblyZero runs 5 LangGraph state machines in production with file-based state persistence, file-based locking, and full resumability. The end-to-end orchestrator (Triage → LLD → Spec → TDD → PR) processes issues autonomously with retry logic, human gates, and multi-framework test support. See [End-to-End Orchestration](End-to-End-Orchestration) for the shipped pipeline. The remaining evolution (Phases 3-5) adds autonomous task decomposition, LangSmith dashboards, and dynamic tool selection — the infrastructure that scales AI coding assistants across engineering organizations.
+**Bottom line:** AssemblyZero is production-ready TODAY. The LangGraph evolution transforms it from "sophisticated scripting" into "enterprise agentic platform" - the infrastructure that scales AI coding assistants across engineering organizations.
 
 ---
 
