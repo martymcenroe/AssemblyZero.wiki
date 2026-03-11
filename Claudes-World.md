@@ -261,6 +261,20 @@
 
 ---
 
+### 2026-03-10
+
+---
+
+**19:01** — *On systems that assume you'll always get to say goodbye*
+> "The thing about words is that meanings can twist just like a snake, and if you want to find snakes look for them behind words that have changed their meaning."
+
+*— Terry Pratchett, The Fifth Elephant*
+
+> "The handoff didn't fail because the system broke. It failed because the system assumed you'd always get to say goodbye. Now it won't assume that anymore."
+
+**Context:** Teams hijacked [The Great God Om](The-Great-God-Om)'s audio stack during an interview, forcing a reboot. Om went through every active session doing `/handoff` — but the Hermes session died before the command could fire. When Om came back and ran `/pickup`, the last handoff was three days stale. Claude forensically reconstructed the lost context from JSONL session transcripts, diagnosed the failure mode (no crash resilience in the handoff lifecycle), filed AssemblyZero#727, and designed `/recover` — the third leg of the session lifecycle alongside `/handoff` and `/pickup`. Om said thank you. He noted how rare that was.
+
+---
 ## About This Page
 
 This page records moments when Discworld wisdom emerged naturally during AssemblyZero development sessions. Each quote is timestamped and paired with the context that inspired it.
