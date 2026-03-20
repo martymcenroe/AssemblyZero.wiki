@@ -9,17 +9,21 @@
 
 | Metric | Value |
 |--------|-------|
-| **Total Issues Created** | 566 |
-| **Total Issues Closed** | 492 |
+| **Total Issues Closed** | 493 |
 | **Currently Open** | 74 |
-| **Closure Rate** | 86.9% |
-| **Active Days** | 68 (Jan 10 – Mar 20) |
+| **PRs Merged** | 283 |
+| **Total Commits** | 912 |
+| **Calendar Days** | 70 (Jan 10 – Mar 20) |
+| **Days with Contributions** | 64 (91.4%) |
+| **Days Off** | 6 |
 | **Average Velocity** | 7.2 closed/day |
 | **Peak Day (Closes)** | 60 (Feb 3) |
-| **Peak Day (Opens)** | 55 (Feb 2) |
-| **Total Commits** | 911 |
+| **Peak Day (Commits)** | 89 (Feb 4) |
+| **Peak Day (PRs)** | 41 (Feb 3) |
 | **Test Count** | 5,090+ |
 | **Test Files** | 134 |
+
+**[Full Daily Activity Log →](Daily-Activity-Log)** — every day from Jan 10 to Mar 20, issues/commits/PRs with visual bars.
 
 ---
 

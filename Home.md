@@ -47,33 +47,20 @@ graph TD
 
 ---
 
-## Production Evidence: 492 Issues Closed, 911 Commits
+## Production Evidence: 493 Issues Closed, 912 Commits, 283 PRs
 
-This isn't theoretical. AssemblyZero has processed **566 issues** (492 closed, 74 open) across 68 days of operation, with **5,090+ tests** across 134 test files:
+This isn't theoretical. AssemblyZero has been under **continuous development for 70 days** with contributions on **64 of them (91.4%)**. Only 6 days off since January 10, 2026.
 
-**[View Full Metrics Dashboard →](Metrics)** · **[March 2026 Velocity Report →](March-2026-Velocity)**
+| Metric | Value |
+|--------|-------|
+| **Issues closed** | 493 |
+| **Commits** | 912 |
+| **PRs merged** | 283 |
+| **Tests** | 5,090+ across 134 files |
+| **Active days** | 64 of 70 (91.4%) |
+| **Peak day** | 60 issues + 89 commits + 41 PRs (Feb 3–4) |
 
-```
-Issues closed per day (Central Time):
-2026-01-17:   9 #########
-2026-01-21:  12 ############
-2026-02-03:  60 ############################################################
-2026-02-05:  19 ###################
-2026-02-17:  24 ########################
-2026-02-25:  20 ####################
-2026-02-28:  20 ####################
-2026-03-01:  29 #############################
-2026-03-02:  24 ########################
-2026-03-06:  21 #####################
-2026-03-07:  31 ###############################
-2026-03-08:  11 ###########
-2026-03-10:   8 ########
-2026-03-18:   9 #########
-2026-03-19:   9 #########
-2026-03-20:  11 ###########
-```
-
-**Average velocity:** 7.2 issues/day | **Peak:** 60 issues (Feb 3) | **Closure rate:** 86.9%
+**[Daily Activity Log →](Daily-Activity-Log)** · **[Metrics Dashboard →](Metrics)** · **[March 2026 Velocity →](March-2026-Velocity)**
 
 ---
 

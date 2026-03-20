@@ -24,6 +24,7 @@
 
 ### Metrics
 
+- [Daily Activity Log](Daily-Activity-Log)
 - [Dashboard](Metrics)
 - [Measuring Productivity](Measuring-Productivity)
 
