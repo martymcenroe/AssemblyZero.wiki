@@ -4,6 +4,24 @@
 
 ---
 
+### Start Here
+
+| You are... | Go to |
+|------------|-------|
+| Engineering Leader | [Why AssemblyZero?](For-Enterprise-Leaders-Why-AssemblyZero) |
+| AI Strategy / Ops | [AI Strategy & Operations](AI-Strategy-and-Operations) |
+| Technical Architect | [Technical Architecture](Technical-Architecture) |
+| Security & Compliance | [Secret Guard Architecture](Secret-Guard-Architecture) |
+| Practitioner | [Quick Start](Quick-Start) |
+
+---
+
+### What's New
+
+- **[March 2026 Velocity](March-2026-Velocity)** — 206 issues in 21 days
+
+---
+
 ### Metrics
 
 - [Dashboard](Metrics)
@@ -14,6 +32,7 @@
 ### For Leaders
 
 - [Why AssemblyZero?](For-Enterprise-Leaders-Why-AssemblyZero)
+- [AI Strategy & Operations](AI-Strategy-and-Operations)
 - [Security & Compliance](Security-Compliance)
 
 ---
@@ -24,7 +43,7 @@
 - [Multi-Agent Orchestration](Multi-Agent-Orchestration)
 - [Gemini Verification](Gemini-Verification)
 - [Governance Gates](Governance-Gates)
-- [How the AssemblyZero Learns](How-the-AssemblyZero-Learns)
+- [How AssemblyZero Learns](How-AssemblyZero-Learns)
 - [LangGraph Evolution](LangGraph-Evolution)
 
 ---
@@ -35,6 +54,31 @@
 - [Requirements Workflow](Requirements-Workflow)
 - [Implementation Workflow](Implementation-Workflow)
 - [The Scout](The-Scout-External-Intelligence-Gathering-Workflow)
+- [Worktree Isolation](Worktree-Isolation)
+
+---
+
+### Security & Governance
+
+- [Secret Guard Architecture](Secret-Guard-Architecture)
+- [Fleet Security Audit](Fleet-Security-Audit)
+- [Agent Instruction Hierarchy](Agent-Instruction-Hierarchy)
+- [Cerberus PR Governance](Cerberus-PR-Governance)
+- [Branch Protection at Scale](Branch-Protection-at-Scale)
+
+---
+
+### Cost & Platform Engineering
+
+- [Prompt Economics](Prompt-Economics)
+- [The WinError 206 Hack](The-WinError-206-Hack)
+- [Cost Management](Cost-Management)
+
+---
+
+### Reliability
+
+- [Workflow Reliability](Workflow-Reliability)
 
 ---
 
@@ -56,7 +100,6 @@
 ### Observability & Operations
 
 - [Observability & Monitoring](Observability-and-Monitoring)
-- [Cost Management](Cost-Management)
 
 ---
 
@@ -69,6 +112,7 @@
 ### Orchestration
 
 - [End-to-End Pipeline](End-to-End-Orchestration)
+- [Zero-Human Demo Pipeline](Zero-Human-Demo-Pipeline)
 
 ---
 
@@ -88,7 +132,6 @@
 ### Reflections
 
 - [Lessons from the Turtle](Lessons-from-the-Turtle)
-- [Why Windows?](Why-Windows)
 
 ---
 

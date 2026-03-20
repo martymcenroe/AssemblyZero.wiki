@@ -192,13 +192,32 @@ Building equivalent infrastructure requires:
 
 ---
 
+## What Shipped in March 2026
+
+206 issues closed in 21 days across 7 capability themes:
+
+| Theme | What It Means for Enterprise | Wiki Page |
+|-------|------------------------------|-----------|
+| **Secret Guard Architecture** | Credentials protected from AI session transcripts — 12/17 bypass vectors blocked | [Secret Guard](Secret-Guard-Architecture) |
+| **Cerberus PR Governance** | GitHub App auto-approves PRs after CI — no human bottleneck | [Cerberus](Cerberus-PR-Governance) |
+| **62-Repo Security Audit** | Automated audit + remediation of branch protection across all repositories | [Fleet Audit](Fleet-Security-Audit) |
+| **Prompt Economics** | System prompt caching (90% savings), model routing, batch generation | [Prompt Economics](Prompt-Economics) |
+| **Platform Engineering** | Windows enterprise deployment unblocked (32K-char limit bypassed) | [WinError 206](The-WinError-206-Hack) |
+| **Workflow Reliability** | Structured output migration, worktree isolation enforcement | [Reliability](Workflow-Reliability) |
+| **Zero-Human Demo Pipeline** | BoostGauge: watch the pipeline process issues on camera | [Demo Pipeline](Zero-Human-Demo-Pipeline) |
+
+**[Full March 2026 Velocity Report →](March-2026-Velocity)**
+
+---
+
 ## Next Steps
 
-1. **Read the architecture** - [Multi-Agent Orchestration](Multi-Agent-Orchestration)
-2. **Understand the roadmap** - [LangGraph Evolution](LangGraph-Evolution)
-3. **See the metrics** - [Measuring Productivity](Measuring-Productivity)
-4. **Review security** - [Security & Compliance](Security-Compliance)
-5. **Try it** - [Quick Start](Quick-Start)
+1. **Read the architecture** — [Multi-Agent Orchestration](Multi-Agent-Orchestration)
+2. **See the velocity** — [March 2026 Velocity Report](March-2026-Velocity)
+3. **Understand cost control** — [Prompt Economics](Prompt-Economics)
+4. **Review security** — [Secret Guard Architecture](Secret-Guard-Architecture) · [Fleet Audit](Fleet-Security-Audit)
+5. **See the metrics** — [Measuring Productivity](Measuring-Productivity)
+6. **Try it** — [Quick Start](Quick-Start)
 
 ---
 

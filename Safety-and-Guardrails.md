@@ -328,8 +328,44 @@ A different model family (Gemini) reviews Claude's work. Cross-model review catc
 
 ---
 
+## March 2026: Secret Protection & Destructive Command Blocking
+
+Two new safety systems shipped in March 2026, extending the guardrail stack from *workflow safety* into *credential and repository protection*:
+
+### Secret Guard Architecture (#663–#714)
+
+AI agent session transcripts capture everything — including tool inputs and outputs. Any secret printed to stdout or read via a file tool ends up in the transcript. This is an insider threat vector.
+
+**Solution**: Two-layer hook system deployed fleet-wide:
+
+| Layer | Hook | Threat Model |
+|-------|------|-------------|
+| Bash tools | `secret-guard.sh` | Blocks `cat .env`, `env`, `echo $AWS_KEY`, `aws configure`, `gh auth token` |
+| File tools | `secret-file-guard.sh` | Blocks Read/Write/Edit/Grep on `.env`, `.dev.vars`, `.aws/credentials` |
+
+**12 of 17 bypass vectors blocked.** 5 remain provably unblockable (Turing-complete). The unblockable vectors are documented, not ignored.
+
+**[Full Secret Guard Architecture →](Secret-Guard-Architecture)**
+
+### Bash-Gate: Destructive Git Command Blocking (#673)
+
+`bash-gate.sh` detects and blocks destructive git commands before execution:
+- `git push --force` / `-f` — overwrites remote history
+- `git branch -D` — deletes branches without merge check
+- `git reset --hard` — **PERMANENTLY BANNED** (destroyed 6,100 lines of code, took 3 days to recover)
+
+### Worktree Isolation Enforcement (#822, #825)
+
+Worktree is now the DEFAULT for all workflow runs. `--no-worktree` requires explicit opt-in. This prevents agents from locking `main` by running implementations directly on the main branch.
+
+**[Full Worktree Isolation documentation →](Worktree-Isolation)**
+
+---
+
 ## Related
 
+- [Secret Guard Architecture](Secret-Guard-Architecture) — Hook-based secret protection
+- [Worktree Isolation](Worktree-Isolation) — Sandbox enforcement
 - [Observability & Monitoring](Observability-and-Monitoring) — Telemetry and audit trails
 - [Cost Management](Cost-Management) — Budget guards and circuit breakers
 - [End-to-End Orchestration](End-to-End-Orchestration) — Pipeline that enforces these gates

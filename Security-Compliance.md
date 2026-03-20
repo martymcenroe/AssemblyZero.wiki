@@ -305,9 +305,64 @@ With AssemblyZero controls:
 
 ---
 
+## March 2026: Security Architecture Expansion
+
+Three major security capabilities were shipped in March 2026, covering issues #663–#749:
+
+### Secret Guard Architecture (NEW)
+
+Two-layer hook system protecting credentials from AI agent session transcripts:
+
+| Layer | Hook | What It Blocks |
+|-------|------|----------------|
+| Bash tools | `secret-guard.sh` | Secret file reads, env dumps, variable deref, echo/printf of vars, CLI credential dumps |
+| File tools | `secret-file-guard.sh` | Read/Write/Edit/Grep on `.env`, `.dev.vars`, `.aws/credentials` |
+
+**12 of 17 identified bypass vectors blocked.** 5 remain provably unblockable (Turing-complete: charcode encoding, obfuscated scripts, directory-wide Grep content, Playwright file://, computed variable names).
+
+Deployed fleet-wide to all repos via `new_repo_setup.py`. Wired via global `~/.claude/settings.json` PreToolUse matchers.
+
+**[Full architecture →](Secret-Guard-Architecture)**
+
+### Fleet Security Audit (NEW)
+
+Automated security probe of all 62 GitHub repositories (#694, #708):
+
+| Finding | Risk | Status |
+|---------|------|--------|
+| No PR reviews required (A04) | Critical | REMEDIATED via Cerberus |
+| pr-sentinel check name mismatch (A06) | High | FIXED |
+| No rulesets (A08) | Medium | REMEDIATED |
+| Signed commits not required (A09) | Low | ACCEPTED |
+| Classic PAT enumerates secret names (P02/P03) | Medium | MITIGATED |
+| 24 repos with empty wikis | Info | CLOSED |
+
+All critical findings closed within 48 hours.
+
+**[Full audit report →](Fleet-Security-Audit)** · **[Branch protection details →](Branch-Protection-at-Scale)**
+
+### Cerberus: Autonomous PR Governance (NEW)
+
+GitHub App that auto-approves PRs after pr-sentinel CI validation passes (#736–#749). Eliminates the human bottleneck in agent workflows while maintaining branch protection.
+
+**[Full Cerberus documentation →](Cerberus-PR-Governance)**
+
+### Agent Instruction Hierarchy (NEW)
+
+Cascading CLAUDE.md system constrains agent behavior at every level. The fine-grained PAT deliberately lacks `workflow` scope — agents cannot modify their own guardrails (air-gapped security model).
+
+**[Full hierarchy documentation →](Agent-Instruction-Hierarchy)**
+
+---
+
 ## Related Pages
 
-- [Governance Gates](Governance-Gates) - Gate implementation details
-- [Gemini Verification](Gemini-Verification) - Multi-model architecture
-- [Measuring Productivity](Measuring-Productivity) - Audit metrics
-- [Multi-Agent Orchestration](Multi-Agent-Orchestration) - Overall architecture
+- [Governance Gates](Governance-Gates) — Gate implementation details
+- [Gemini Verification](Gemini-Verification) — Multi-model architecture
+- [Secret Guard Architecture](Secret-Guard-Architecture) — Hook-based secret protection
+- [Fleet Security Audit](Fleet-Security-Audit) — 62-repo audit and remediation
+- [Cerberus PR Governance](Cerberus-PR-Governance) — Autonomous PR approval
+- [Agent Instruction Hierarchy](Agent-Instruction-Hierarchy) — CLAUDE.md constraint system
+- [Branch Protection at Scale](Branch-Protection-at-Scale) — Fleet protection management
+- [Measuring Productivity](Measuring-Productivity) — Audit metrics
+- [Multi-Agent Orchestration](Multi-Agent-Orchestration) — Overall architecture

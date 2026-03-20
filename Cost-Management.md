@@ -214,8 +214,27 @@ Stagnation detection (see [Observability & Monitoring](Observability-and-Monitor
 
 ---
 
+## March 2026: Prompt Economics Stack
+
+The three-layer cost control above covers *guardrails* — preventing runaway spend. In March 2026, a complementary **optimization stack** was shipped to reduce the baseline cost of every LLM call (#625, #641–#647, #655):
+
+| Layer | Mechanism | Savings | Issue |
+|-------|-----------|---------|-------|
+| **System Prompt Caching** | Stable system prompt (LLD + tests + architecture) built once, reused across all files. `cache_control: {"type": "ephemeral"}` | 90% on files 2+ | #643, #625 |
+| **Model Routing** | Haiku for scaffolding/boilerplate, Sonnet for complex logic | 60-70% on routed files | #641 |
+| **Batch Generation** | Group small files (< 30 lines) into single API calls with `=== FILE: path ===` markers | ~$0.20 per 10-file impl | #647 |
+| **Tiered Retry Pruning** | Retry 1: full context. Retry 2: only relevant file section + error | 50-60% on retries | #642 |
+| **implement_code.py Split** | 1,814-line monolith → 7 focused modules (prompts, context, parsers, client, orchestrator, routing, deprecated) | Unblocked caching/routing | #655 |
+
+The optimization stack and the guardrail stack work together: optimization reduces per-call cost, guardrails prevent runaway totals.
+
+**[Full Prompt Economics documentation →](Prompt-Economics)**
+
+---
+
 ## Related
 
+- [Prompt Economics](Prompt-Economics) — Caching, routing, batching, module split
 - [Observability & Monitoring](Observability-and-Monitoring) — Structured logging and stagnation detection
 - [Safety & Guardrails](Safety-and-Guardrails) — Kill switches and cascade prevention
 - [Metrics Dashboard](Metrics) — Production cost numbers

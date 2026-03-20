@@ -9,16 +9,16 @@
 
 | Metric | Value |
 |--------|-------|
-| **Total Issues Created** | 310 |
-| **Total Issues Closed** | 282 |
-| **Currently Open** | 28 |
-| **Closure Rate** | 90.9% |
-| **Active Days** | 48 (Jan 10 - Feb 26) |
-| **Average Velocity** | 5.9 closed/day |
-| **Peak Day (Closes)** | 55 (Feb 3) |
+| **Total Issues Created** | 566 |
+| **Total Issues Closed** | 492 |
+| **Currently Open** | 74 |
+| **Closure Rate** | 86.9% |
+| **Active Days** | 68 (Jan 10 – Mar 20) |
+| **Average Velocity** | 7.2 closed/day |
+| **Peak Day (Closes)** | 60 (Feb 3) |
 | **Peak Day (Opens)** | 55 (Feb 2) |
-| **Commits (since Feb 25)** | 712 |
-| **Test Count** | 3,386 |
+| **Total Commits** | 911 |
+| **Test Count** | 5,090+ |
 | **Test Files** | 134 |
 
 ---
@@ -135,7 +135,7 @@ AssemblyZero is used by multiple repositories:
 
 | Repository | Status | Issues Processed |
 |------------|--------|------------------|
-| **AssemblyZero** | Active | 310 |
+| **AssemblyZero** | Active | 566 |
 | **Aletheia** | Active | In progress |
 | **Talos** | Planned | - |
 
@@ -156,7 +156,7 @@ AssemblyZero is used by multiple repositories:
 
 | Metric | Description | Status |
 |--------|-------------|--------|
-| **Test Count** | Total tests across all modules | **3,386 tests** in 134 files |
+| **Test Count** | Total tests across all modules | **5,090+ tests** in 134 files |
 | **Test Coverage** | Aggregate coverage across modules | Tracked per-issue |
 | **Stagnation Events** | Iterations halted for no progress | **Tracked** via `[STAGNANT]` logs |
 | **Circuit Breaker Trips** | Budget exceeded events | **Tracked** via `[CIRCUIT]` logs |
@@ -220,6 +220,12 @@ February 3rd saw 55 issues closed—a testament to the multi-agent architecture.
 ### The February Push
 
 Between Feb 5 and Feb 26, 712 commits landed — circuit breakers, cost tracking, multi-framework test runners, telemetry, cascade prevention, end-to-end orchestration, and more. The closure rate climbed from 76.8% to 90.9%.
+
+### The March Sprint (NEW)
+
+From February 28 to March 20, **206 issues closed** with **182 commits** across 7 major capability themes: security hardening (#663–#714), governance automation (#736–#749), prompt economics (#625, #641–#655), platform engineering (#787), workflow reliability (#774–#842), fleet security audit (#694–#712), and GTM readiness (#812–#820). Peak day: 31 closes (Mar 7). This was the most productive 3-week sprint in project history.
+
+**[Full March 2026 Velocity Report →](March-2026-Velocity)**
 
 ---
 
