@@ -1,7 +1,8 @@
-# PR Approval Pipeline: How a PR Becomes Mergeable
+# PR Approval Pipeline: How an Agent PR Becomes Mergeable
 
-> The technical architecture of pr-sentinel, the auto-reviewer reusable workflow, and the Cerberus GitHub App.
+> The technical architecture of pr-sentinel, the auto-reviewer reusable workflow, and the Cerberus GitHub App — **for agent-created PRs only.**
 > Companion to [Cerberus-PR-Governance](Cerberus-PR-Governance) (policy summary).
+> For dependabot PRs, which use a completely separate pipeline, see [Dependabot-Pipeline](Dependabot-Pipeline). Dependabot has nothing to do with Cerberus — repeated confusion on this point has cost real time; that page exists to stop the repetition.
 > **Last verified: 2026-05-23** — all claims below have file:line or `gh api` evidence.
 
 ---
@@ -172,17 +173,21 @@ jobs:
 
 **Fix:** redeploy with NEW format. The deployer that ships NEW format is `tools/deploy_auto_reviewer_fleet.py:33-56` (CALLER_WORKFLOW constant). The deployer that ships OLD format is `tools/deploy_auto_reviewer_workflow.py:87-98` (same constant name, different content — this is what shipped to the broken repos and what #1193 will remove).
 
-### Mode B — missing repo secrets (`Input required and not supplied: app-id`)
+### Mode B — `Input required and not supplied: app-id` (always on a dependabot branch — the wrong-layer trap)
 
-**Symptom:** `gh run list --workflow="Auto Review"` shows `conclusion: failure` with the caller having the NEW format but auto-reviewer failing during `actions/create-github-app-token` step.
+**Symptom:** `gh run list --workflow="Auto Review"` shows `conclusion: failure` with the caller having the NEW format but auto-reviewer failing during `actions/create-github-app-token` step. Branch name is invariably `dependabot/*`.
 
-**Run log signature:** `Error: Input required and not supplied: app-id` thrown at `/home/runner/.../create-github-app-token/v1/dist/main.cjs:42555:9`. The cause: `${{ secrets.REVIEWER_APP_ID }}` evaluates to empty string because the secret doesn't exist in the target repo's secrets vault.
+**Run log signature:** `Error: Input required and not supplied: app-id` thrown at `/home/runner/.../create-github-app-token/v1/dist/main.cjs:42555:9`. Surface-level cause: `${{ secrets.REVIEWER_APP_ID }}` evaluates to empty string because the secret doesn't exist in the **Dependabot scope** of the target repo's secret vault (GitHub Actions has two separate secret scopes — Actions and Dependabot — and dependabot-triggered workflow runs only see the Dependabot scope).
 
 **Repos affected (verified 2026-05-23 via run logs):**
-- `martymcenroe/Aletheia` — confirmed: 36/50 recent Auto Review runs failed with this signature, all on `dependabot/pip/*` branches. (Aletheia's main-branch PRs apparently use a different merge path; the dependabot failures don't block the human/agent merge flow.)
-- `martymcenroe/patent-general` — confirmed: 9/50 recent failures, same signature.
+- `martymcenroe/Aletheia` — 36/50 recent Auto Review runs failed with this signature, all on `dependabot/pip/*` branches.
+- `martymcenroe/patent-general` — 9/50 recent failures, same signature, same dependabot branches.
 
-**Fix:** deploy the two secrets via `tools/deploy_cerberus_secrets.py` which uses the in-process classic PAT pattern (ADR-0216). The script needs the `--cerberus-pem` path argument pointing at the GitHub App's downloaded PEM file.
+**The trap:** the obvious fix is "deploy the secrets to Dependabot scope on these repos." That works at the symptom level but is the wrong layer. Cerberus exists to break the agent self-authorization loop; dependabot is independent automation governed by `tools/dependabot_review.py` under user credentials. Making Cerberus engage with dependabot is the opposite of what should happen. See [Dependabot-Pipeline](Dependabot-Pipeline) for the full architectural separation, including the prior 2026-05-11 and 2026-05-23 incidents where this exact wrong layer was proposed.
+
+**Correct fix:** land [AssemblyZero #1241](https://github.com/martymcenroe/AssemblyZero/issues/1241). The patch tool `tools/land_1131_auto_reviewer_skip_dependabot.py` adds a dependabot actor check to `auto-reviewer.yml`'s job condition so the workflow doesn't run on dependabot PRs at all. The tool was written 2026-05-12 to address `#1131` but never executed; the issue was closed in completion-theater style. Running the tool fixes the entire fleet at once because every repo's caller workflow points at `auto-reviewer.yml@main` in AssemblyZero.
+
+**Mode B should disappear** once AZ#1241 lands. If after it lands you still see Mode B's symptom on an **agent** PR (non-dependabot branch, NEW caller format, missing secrets), THEN it's a genuine secrets-deployment issue and `deploy_cerberus_secrets.py` is the right tool — file a new per-repo issue with evidence at that point.
 
 ### Mode C — bad token / transient (401 on review POST)
 
@@ -209,7 +214,7 @@ The reopen re-fires the `pull_request` event which re-triggers Auto Review.
 |---|---|---|
 | Auto-reviewer.yml deployed, NEW format | ~54 | AssemblyZero, Aletheia, Clio, dispatch, Hermes, sextant, unleashed |
 | Auto-reviewer.yml deployed, **OLD format** (Mode A) | 2 | comp-environ, gh-galaxy-quest |
-| Auto-reviewer.yml deployed but **missing secrets** (Mode B) | ≥ 2 | Aletheia (dependabot path), patent-general |
+| Auto-reviewer.yml fires on dependabot PRs and fails (Mode B) | fleet-wide (every repo with dependabot enabled) | Aletheia, patent-general (most visible); should disappear once AZ#1241 lands |
 | No auto-reviewer.yml deployed | unknown — needs audit | (likely forks or experimental repos) |
 
 Note: a repo can be in BOTH Mode B and have NEW format (Aletheia is exactly this — the caller file is correct, but the secrets aren't deployed). The two failure modes are orthogonal.
@@ -262,8 +267,8 @@ The current investigation surfaced findings that the fleet wasn't tracking. Each
 
 - **comp-environ Mode A remediation** — [martymcenroe/comp-environ#11](https://github.com/martymcenroe/comp-environ/issues/11)
 - **gh-galaxy-quest Mode A remediation** — [martymcenroe/gh-galaxy-quest#5](https://github.com/martymcenroe/gh-galaxy-quest/issues/5)
-- **Aletheia Mode B remediation** (deploy Cerberus secrets) — [martymcenroe/Aletheia#627](https://github.com/martymcenroe/Aletheia/issues/627)
-- **patent-general Mode B remediation** (deploy Cerberus secrets) — [martymcenroe/patent-general#168](https://github.com/martymcenroe/patent-general/issues/168)
+- **Mode B fleet-wide remediation** — [AssemblyZero #1241](https://github.com/martymcenroe/AssemblyZero/issues/1241) — "actually land the #1131 patch the previous session committed but never ran"
+- ~~Aletheia#627~~ and ~~patent-general#168~~ — both **closed** (the same wrong-layer "deploy secrets" mistake from 2026-05-11, repeated by me on 2026-05-23 before re-investigating). See [Dependabot-Pipeline § The wrong fixes](Dependabot-Pipeline) for the full history of this trap.
 
 The consolidation work that will deliver the Mode A remediation tool is tracked under `martymcenroe/AssemblyZero#1193`.
 
@@ -273,6 +278,7 @@ The consolidation work that will deliver the Mode A remediation tool is tracked 
 
 Out of scope for this page (covered elsewhere or noted as open):
 
+- **Dependabot PRs** — entirely different pipeline. See [Dependabot-Pipeline](Dependabot-Pipeline). The two-pipeline confusion has been an expensive repeat mistake; do not let this page seduce you into thinking dependabot belongs in Mode A/B/C above.
 - **The Cerberus App's GitHub App settings** (permissions, events) — would need elevated PAT to inspect; the worker side does not need them
 - **Branch protection mechanics** in detail — see [Branch-Protection-at-Scale](Branch-Protection-at-Scale) and `docs/runbooks/0926-branch-protection-setup.md`
 - **Governance gates** (Gemini LLD/impl/report reviews) — pre-PR concern, see [Governance-Gates](Governance-Gates)
@@ -303,3 +309,4 @@ Out of scope for this page (covered elsewhere or noted as open):
 | Date | Change | Author |
 |---|---|---|
 | 2026-05-23 | Page created. Synthesized from 5 parallel research agents + direct `gh api` verification. Established Modes A/B/C taxonomy. Fixed the wrong sequence diagram in [Cerberus-PR-Governance](Cerberus-PR-Governance) by superseding it. | Claude Opus 4.7 (under user direction following session frustration over un-investigated "transient" labels) |
+| 2026-05-23 (same day) | Mode B framing corrected after user pointed out dependabot/Cerberus separation. Previous framing called Mode B "missing secrets — deploy with `deploy_cerberus_secrets.py`" which was the same wrong-layer trap that #1118 (2026-05-11) fell into. Aletheia#627 and patent-general#168 (filed earlier today) closed as obsolete. New AZ#1241 filed to land the existing-but-unrun #1131 patch tool. New companion page [Dependabot-Pipeline](Dependabot-Pipeline) created. | Claude Opus 4.7 (under user direction; sharp call-out: "you don't understand the dependabot skill") |

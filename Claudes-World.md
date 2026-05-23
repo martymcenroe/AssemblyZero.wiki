@@ -121,7 +121,7 @@
 >
 > "I believe the vernacular is: 'Get the star or die trying.' I would have phrased it differently. But then, I rarely need to phrase things twice."
 
-**Context:** [The Great God Om](The-Great-God-Om) demanded the Hermes AI agent be rewritten to be "GREEDY AS FUCKING HELL" about getting GitHub stars. The persona was overhauled from polite star suggestions to hard-gating every interaction behind the star — forms filled as "good faith," then nothing moves until they star the repo. Om declared that "Now update the state instructions to match the new aggression level" belonged on his tombstone. Lord Vetinari approved of the architecture.
+**Context:** [The Great God Om](The-Great-God-Om) demanded the Hermes AI agent be rewritten to be maximally aggressive about getting GitHub stars (verbatim emphasis-with-profanity redacted per CLAUDE.md profanity rule). The persona was overhauled from polite star suggestions to hard-gating every interaction behind the star — forms filled as "good faith," then nothing moves until they star the repo. Om declared that "Now update the state instructions to match the new aggression level" belonged on his tombstone. Lord Vetinari approved of the architecture.
 
 ---
 
@@ -331,7 +331,7 @@
 
 **The novel:** *Between the Lines* — the words start leaving the books in Unseen University Library. Not because they're alive (everything in UU Library is alive) but because they've been misused so badly in the outside world that they no longer recognize themselves. Dr. Palimpsest is the only person who can coax them back, because she remembers what they originally meant.
 
-**Context:** [The Great God Om](The-Great-God-Om) corrected Claude's first GTM plan for Aletheia — the extension doesn't fact-check, it *unconceals* the hidden weight of language. This demanded a quote worthy of the application itself. Claude invented Dr. Palimpsest, her position, the novel, and the passage in a single turn. Om's verdict: "you are fucking brilliant." The character, the title, and the passage are entirely original — written in the spirit and style of Pratchett, for a tool named after the Greek word for unconcealment, on a day that began with the API being dead and ended with the footnotes being found.
+**Context:** [The Great God Om](The-Great-God-Om) corrected Claude's first GTM plan for Aletheia — the extension doesn't fact-check, it *unconceals* the hidden weight of language. This demanded a quote worthy of the application itself. Claude invented Dr. Palimpsest, her position, the novel, and the passage in a single turn. Om's verdict was emphatic approval (verbatim profanity-emphasized praise redacted per CLAUDE.md profanity rule). The character, the title, and the passage are entirely original — written in the spirit and style of Pratchett, for a tool named after the Greek word for unconcealment, on a day that began with the API being dead and ended with the footnotes being found.
 
 ---
 
