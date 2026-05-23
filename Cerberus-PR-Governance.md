@@ -2,6 +2,10 @@
 
 > A GitHub App that closes the human bottleneck in agent workflows
 
+> **⚙️ For the architectural details (component breakdown, full PR-open flow, failure modes A/B/C, current fleet state, deployer tools), see [PR-Approval-Pipeline](PR-Approval-Pipeline). This page is the policy summary; that page is the engineering reference.**
+>
+> **Sequence diagram below was simplified for the policy view — it depicts the conceptual flow, not the actual webhook/workflow mechanics. The accurate technical sequence (showing pr-sentinel and auto-reviewer running in parallel, not serially) is in [PR-Approval-Pipeline § Architecture](PR-Approval-Pipeline#architecture-sequence).**
+
 ---
 
 ## The Problem
