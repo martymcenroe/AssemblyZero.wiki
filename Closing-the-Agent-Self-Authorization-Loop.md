@@ -25,7 +25,7 @@ Branch protection's "require 1 approving review" rule exists to break this loop 
 
 Each workaround moves the closed loop from one principal to one principal-plus-keys-the-agent-can-access. The autonomy properties are preserved; the safety property (an external check on agent-authored mutations) is not.
 
-**The class of risk this pattern addresses:** any autonomous-agent workflow whose authorization model collapses to a single principal lacks an independent *acceptance gate*. The risk is not that the agent acts maliciously — it's that the agent's correctness check IS the agent. Defects, prompt injections, misunderstood specs, hallucinated APIs, and silent regressions all propagate without challenge.
+**The class of risk this pattern addresses:** any autonomous-agent workflow whose authorization model collapses to a single principal lacks an independent *acceptance gate*. The agent's correctness check is the agent itself. Defects, prompt injections, misunderstood specs, hallucinated APIs, and silent regressions all propagate without challenge.
 
 This is a sharper instance of a broader enterprise-agent-governance concern: how to maintain external acceptance gates on autonomous-agent workflows when the only humans in the loop are intermittent or absent. Human-in-the-loop controls are the canonical answer when a human IS present; the question this page addresses is what to do when one isn't — specifically, when the operating model requires that the agent complete the change cycle overnight, on weekends, or during scheduled automation runs, with no human reviewer available to provide the gate.
 
@@ -105,9 +105,7 @@ The implementation is four discrete pieces. Each is independently failable; unde
 
 - **What it is:** a GitHub App registered on the operator's account. App ID `3079970`. Private key (PEM file) generated once when the App was created.
 - **Naming:** "Cerberus" is the colloquial name used in `Projects/CLAUDE.md` and per-repo CLAUDE.md files. The GitHub App's display name is "AssemblyZero Reviewer." Same thing.
-- **What it does (and does NOT do):**
-  - **DOES** authenticate the approving-review POST that `auto-reviewer.yml` fires after pr-sentinel passes.
-  - **DOES NOT** receive webhooks. **DOES NOT** run autonomously. **DOES NOT** poll. It is a passive identity; the work is done by the `auto-reviewer.yml` workflow using a token generated from the App's credentials.
+- **What it does:** authenticates the approving-review POST that `auto-reviewer.yml` fires after pr-sentinel passes. It is a passive identity — the App receives no webhooks, runs no code, and holds no state. The work is done by the `auto-reviewer.yml` workflow, which generates a fresh installation token from the App's credentials each run and uses that token to POST the approving review.
 - **Evidence the App actually exists:** the auto-reviewer.yml workflow uses `actions/create-github-app-token@v1` which would loudly fail across all 60+ deployments if the App were unregistered. Spot-verified 2026-05-23 — AssemblyZero, Aletheia, Clio, dispatch all see successful Cerberus-attributed approvals on recent runs.
 
 ---
@@ -236,7 +234,7 @@ This wrong-layer fix was proposed and partially executed in `AssemblyZero#1118` 
 
 **Observed 2026-05-23 once** on AssemblyZero PR #1240 — close-reopen recovery via the documented procedure cleared it on the very next run with no other change. **Root cause unknown.** Possible: GitHub App token issuance race; brief App revocation/reinstall; GitHub infrastructure flake at token-creation time.
 
-**Important honesty note:** the label "transient" is a hypothesis, not a diagnosis. The agent that observed this mode initially called it "transient" without evidence — that was a failure-mode investigation closed prematurely. If Mode C recurs, the right response is to capture the App's installation events around the failure and the workflow-run logs from both the failing run and the recovery run, not to relabel as "intermittent."
+The label "transient" is a hypothesis, not a diagnosis. If Mode C recurs, capture the App's installation events around the failure and the workflow-run logs from both the failing run and the recovery run. Do not relabel a recurring unknown as "intermittent."
 
 **Recovery procedure** (per `Projects/CLAUDE.md` § "If `mergeable_state` stays `blocked`"):
 ```bash
@@ -268,7 +266,7 @@ A SEPARATE governance pipeline exists for dependabot-authored PRs. It does NOT u
 
 For full architecture of the dependabot pipeline — including the explicit `webhook.js:78` skip in pr-sentinel, the operator-user-credentials approval path, the test gate, and the historical wrong-layer fixes that motivated separating the two pipelines — see [Dependabot-Pipeline](Dependabot-Pipeline).
 
-**The scope-discipline observation worth making explicit:** the agent self-authorization fence (this page) and dependabot governance (the sibling page) look similar from the outside — both end up posting an approving review on a PR before merge. They share zero implementation. They serve different threat models. Conflating them costs real time, repeatedly (Mode B above is the operational cost). The architecture keeps them separated, and the documentation does too.
+**The scope-discipline observation worth making explicit:** the agent self-authorization fence (this page) and dependabot governance (the sibling page) look similar from the outside — both end up posting an approving review on a PR before merge. They share zero implementation. They serve different threat models. Conflating them costs real time, repeatedly (Mode B above is the operational cost).
 
 ---
 
@@ -282,7 +280,7 @@ For full architecture of the dependabot pipeline — including the explicit `web
 | **Deployer consolidation** — delete the broken `deploy_auto_reviewer_workflow.py`, extend `deploy_auto_reviewer_fleet.py` with `--repos`, migrate auth to ADR-0216 in-process classic PAT | Scoped, partially executed | `AssemblyZero#1193` |
 | **Worker reliability** — if the pr-sentinel CF Worker goes down, no PRs validate; if Approach 2 ships, an outage halts approvals fleet-wide | Acceptable risk for solo-operator scale; would need redundancy at team scale | (not currently filed) |
 | **App permission widening for Approach 2** — extending pr-sentinel to also approve would require `Pull Requests: write`, triggering re-consent on every installed repo | Open architectural decision | comment thread on `AssemblyZero#764` |
-| **Content-correctness validation is NOT in scope** — this architecture validates WHO approves a change, not WHETHER the change is correct. An agent that produces a working PR with a fabricated citation in the description, or one that resolves an issue without actually fixing the underlying defect, passes every gate documented here. Content-grounding, citation validity, hallucination detection, and semantic correctness are separate concerns that require their own evaluation pipelines, layered on top of this one. The CLAUDE.md rules and pr-sentinel's PR-body validation provide partial coverage (e.g., "every PR must reference an open issue"); deeper content evaluation is unimplemented and would be a sibling architectural concern, not an extension of this one. | Acknowledged design boundary | (not currently filed) |
+| **Content-correctness validation is a separate concern** — this architecture validates the authorization model around a change, not the semantic correctness of the change itself. An agent that produces a working PR with a fabricated citation in the description, or one that resolves an issue without actually fixing the underlying defect, passes every gate documented here. Content-grounding, citation validity, hallucination detection, and semantic correctness require their own evaluation pipelines, layered on top of this one. The CLAUDE.md rules and pr-sentinel's PR-body validation provide partial coverage (e.g., "every PR must reference an open issue"); deeper content evaluation is a sibling architectural concern. | Acknowledged design boundary | (not currently filed) |
 
 ---
 
@@ -293,8 +291,8 @@ The implementation on this page is GitHub-specific. The architectural pattern is
 | Element | What it requires | Example beyond GitHub PRs |
 |---|---|---|
 | **Identity separation** | A second identity, distinct from the agent's, whose credentials live outside any process the agent can influence | Agent drafts an outbound email → a separate signing identity (held in a dedicated service) signs only after content validation passes |
-| **Capability gating** | The non-agent identity does NOT act on its own — it acts only when a machine-validated precondition is satisfied | The signing identity refuses to sign if the email body fails a classifier for `confidential_data` or `unverified_claims` |
-| **Auditable signal** | The validation step produces a persistent, queryable artifact (not just a transient log line) — so a later auditor can answer "what passed, what failed, when, why" | The classifier writes its decision to an audit log with the message ID, classifier version, score, and reason — analogous to GitHub's Check Runs |
+| **Capability gating** | The non-agent identity acts only when a machine-validated precondition is satisfied — no other path engages its credentials | The signing identity refuses to sign if the email body fails a classifier for `confidential_data` or `unverified_claims` |
+| **Auditable signal** | The validation step produces a persistent, queryable artifact — a later auditor can answer "what passed, what failed, when, why" without replaying anything | The classifier writes its decision to an audit log with the message ID, classifier version, score, and reason — analogous to GitHub's Check Runs |
 
 Other instances where this shape applies cleanly:
 
