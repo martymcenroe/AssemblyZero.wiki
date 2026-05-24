@@ -64,7 +64,8 @@
 - [Secret Guard Architecture](Secret-Guard-Architecture)
 - [Fleet Security Audit](Fleet-Security-Audit)
 - [Agent Instruction Hierarchy](Agent-Instruction-Hierarchy)
-- [Cerberus PR Governance](Cerberus-PR-Governance)
+- [Closing the Agent Self-Authorization Loop](Closing-the-Agent-Self-Authorization-Loop) — separating identity for AI-safe PR governance
+- [Dependabot Pipeline](Dependabot-Pipeline) — adjacent, intentionally separate
 - [Branch Protection at Scale](Branch-Protection-at-Scale)
 
 ---
