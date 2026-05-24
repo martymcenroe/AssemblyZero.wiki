@@ -1,8 +1,8 @@
 # Dependabot Pipeline: Why It Lives Outside Cerberus
 
 > The dependabot review + merge flow has nothing to do with Cerberus, pr-sentinel, or the auto-reviewer GitHub App.
-> Companion to [PR-Approval-Pipeline](PR-Approval-Pipeline) (agent PRs) and [Cerberus-PR-Governance](Cerberus-PR-Governance) (policy).
-> **Last verified: 2026-05-23** — file:line evidence for every claim.
+> Companion to [Closing-the-Agent-Self-Authorization-Loop](Closing-the-Agent-Self-Authorization-Loop) (agent PR governance).
+> **Last verified: 2026-05-24** — file:line evidence for every claim.
 
 ---
 
@@ -11,8 +11,6 @@
 Cerberus, pr-sentinel, and the auto-reviewer workflow exist for one specific job: **break the agent self-authorization loop.** When an agent under user credentials creates an issue, files a PR, and would otherwise approve + merge its own work, the App-identity approval and the branch-protection's "1 approving review" requirement together force a non-self reviewer. That is what Cerberus is for.
 
 Dependabot is not in that loop. Dependabot is external automation that opens PRs from outside the user's identity. There is no self-authorization risk to fence. So dependabot PRs use **a completely separate governance path** — `tools/dependabot_review.py` invoked via the `/dependabot` skill, gated by author + local test result, approved + merged under the user's own credentials.
-
-This page exists because this distinction has been a repeat source of confusion — at least twice now (2026-05-11 via #1118, and 2026-05-23 by me) the wrong layer has been blamed and the wrong fix proposed. Symptom of the confusion: "Auto Review failed on a dependabot PR — let's deploy the Cerberus secrets to the Dependabot secret scope." That makes Cerberus engage with dependabot, which is the opposite of what should happen.
 
 ---
 
@@ -28,8 +26,8 @@ This page exists because this distinction has been a repeat source of confusion 
 | **What approves the merge** | `auto-reviewer.yml` workflow POSTs an APPROVE review using a Cerberus App token | The user, via `gh pr review --approve` (executes from `dependabot_review.py`) |
 | **Whose Code Review profile stat accrues** | The Cerberus App (not the user) | The user (intentional, per `/dependabot` skill rules § 102, #1091) |
 | **PR body requirement** | `Closes #N` (or `No-Issue:`) — pr-sentinel checks | `No-Issue: automated dependency update (...)` injected by the tool before merge |
-| **Workflow invoked on the PR** | `.github/workflows/auto-reviewer.yml` (the caller) | None — the caller workflow SHOULD skip dependabot, but doesn't yet — see [AssemblyZero #1241](https://github.com/martymcenroe/AssemblyZero/issues/1241) |
-| **Failure mode if misconfigured** | Stuck on `mergeable_state: blocked` until pr-sentinel + Cerberus approval both land | None on the dependabot side — but the agent PR pipeline (auto-reviewer.yml) fires on the dependabot PR and noisily fails because secrets aren't in Dependabot scope and shouldn't need to be |
+| **Workflow firing on the PR** | `.github/workflows/auto-reviewer.yml` approves automatically once required checks pass | The auto-reviewer workflow also fires but its result is irrelevant — the dependabot merge path uses `dependabot_review.py`, not the App-token approval |
+| **Failure mode** | Stuck on `mergeable_state: blocked` until pr-sentinel + Cerberus approval both land | Test failure → tool defers with structured review comment; merge conflict → tool requests `@dependabot rebase` |
 
 ---
 
@@ -50,10 +48,9 @@ sequenceDiagram
     GH->>PRS: webhook: pull_request.opened
     PRS->>PRS: pr.user.login == "dependabot[bot]"<br/>(sentinel/src/webhook.js:78)
     PRS-->>GH: 200 "Skipped dependabot"<br/>(no Check Run created)
-    Note over AR: BUG: until AZ#1241 lands the<br/>#1131 patch, auto-reviewer.yml<br/>still fires here and fails<br/>("Input required: app-id")
+    Note over AR: auto-reviewer.yml fires but its result<br/>is irrelevant — dependabot_review.py<br/>is the only mover.
     GH->>AR: pull_request event fires caller workflow
-    AR->>AR: tries actions/create-github-app-token<br/>secrets evaluate to empty in Dependabot scope
-    AR-->>GH: failure (3-5s) — does NOT block the dependabot merge path
+    AR-->>GH: result ignored by the dependabot merge path
     Note over USER,WT: Separately, on the operator's schedule:
     USER->>DR: /dependabot (or scheduled task)
     DR->>GH: gh pr list --author "app/dependabot" --state open
@@ -80,10 +77,9 @@ sequenceDiagram
 **Key observations from the diagram:**
 
 1. pr-sentinel correctly skips dependabot at the webhook level. The CF Worker code (`sentinel/src/webhook.js:78`) explicitly early-returns on `pr.user.login === "dependabot[bot]"`. No Check Run is ever created for dependabot PRs.
-2. auto-reviewer.yml does NOT skip dependabot today — that's the active bug tracked under [AssemblyZero #1241](https://github.com/martymcenroe/AssemblyZero/issues/1241). The patch tool `tools/land_1131_auto_reviewer_skip_dependabot.py` was written 2026-05-12 to fix this but never executed.
-3. The dependabot merge path runs in parallel and is not blocked by the failing auto-reviewer.yml runs — those failures are noise, not a merge blocker. `dependabot_review.py` is what actually moves the PR, and it uses the operator's `gh` credentials (not the App).
-4. The "No-Issue:" injection into the PR body is belt-and-suspenders — pr-sentinel already skips dependabot, but if it DID re-evaluate for any reason, the injected exemption would pass.
-5. Zero persistent disk artifacts on any exit path (per `/dependabot` skill cleanup contract § 87-94 + #1116). Worktree + audit branch removed via try/finally regardless of outcome.
+2. auto-reviewer.yml fires on dependabot PRs but its result doesn't matter — the dependabot merge path is independent and runs via `dependabot_review.py` using the operator's `gh` credentials.
+3. The `No-Issue:` injection into the PR body is belt-and-suspenders — pr-sentinel already skips dependabot, but if it DID re-evaluate for any reason, the injected exemption would pass.
+4. Zero persistent disk artifacts on any exit path (per `/dependabot` skill cleanup contract + #1116). Worktree + audit branch removed via try/finally regardless of outcome.
 
 ---
 
@@ -96,7 +92,7 @@ A thin wrapper that:
 2. Invokes `tools/dependabot_review.py` from the AssemblyZero root (not a worktree)
 3. Streams output, relays the summary (merged / deferred / errored counts)
 
-The skill itself contains no decision logic. All logic is in `dependabot_review.py`. The skill enforces three rules (lines 99-103):
+The skill itself contains no decision logic. All logic is in `dependabot_review.py`. The skill enforces three rules:
 
 - **Never modify the Python tool from the skill** — skill is a wrapper, not a logic layer.
 - **Never approve/merge dependabot PRs outside this tool** — author gate + exit-code gate guarantees bypassed otherwise.
@@ -111,7 +107,7 @@ Arguments:
 
 ## The dependabot tool (`tools/dependabot_review.py`)
 
-Location: `C:\Users\mcwiz\Projects\AssemblyZero\tools\dependabot_review.py` (1988 lines)
+Location: `C:\Users\mcwiz\Projects\AssemblyZero\tools\dependabot_review.py` (987 lines)
 
 ### Gates the tool enforces
 
@@ -128,7 +124,7 @@ Location: `C:\Users\mcwiz\Projects\AssemblyZero\tools\dependabot_review.py` (198
 
 ### Deferred-PR path (on pytest red)
 
-1. `gh pr review --comment` with a structured failure report.
+1. `gh pr review --comment` with a structured failure report (attributable review, accrues Code Review credit per #1091).
 2. If branch is stale: `@dependabot rebase`.
 3. If a multi-package PR: `@dependabot recreate` (forces dependabot to re-open as per-package PRs which can then be retried individually).
 
@@ -139,7 +135,7 @@ Lines 487-552 — zero persistent disk artifacts after ANY exit (success, defer,
 - `git restore .` before worktree removal (discards auto-modified files; lesson from #1155)
 - `git worktree remove <path>` (poetry venv evicted first to release Windows file locks per #944)
 - `git branch -d dependabot-audit-<N>` (safe-delete only; lowercase `-d` per banned-commands rule)
-- On cleanup failure: prints `CLEANUP FAILURE` to stderr with the exit code; does NOT flip the PR processing result (so a successful merge isn't reported as a failure because of stale cleanup state)
+- On cleanup failure: prints `CLEANUP FAILURE` to stderr with the exit code; does NOT flip the PR processing result
 - `gh pr checkout --detach` is used during audit so no local `dependabot/<group>/<branch>` ref is left behind (#1107)
 
 ---
@@ -158,31 +154,9 @@ No mutation; pure status display. Operator uses this to triage overnight queue r
 
 ---
 
-## Failure modes and their fixes
+## Failure modes the tool surfaces
 
-### The active bug: auto-reviewer.yml fires on dependabot PRs ([AZ #1241](https://github.com/martymcenroe/AssemblyZero/issues/1241))
-
-**Symptom:** `Auto Review` workflow run on a `dependabot/*` branch fails 3-5 seconds in with `Error: Input required and not supplied: app-id`.
-
-**Root cause:** `auto-reviewer.yml` at line 44 (in AssemblyZero, consumed by every fleet repo via `@main`) has the unfixed `if:` condition that doesn't filter on the PR actor. dependabot PRs trigger the workflow; the workflow tries to generate a Cerberus App token; the secrets aren't in Dependabot scope (and shouldn't be — see "The wrong fixes" below); the step fails.
-
-**Correct fix:** run `tools/land_1131_auto_reviewer_skip_dependabot.py`. This is a one-line workflow change patched via the Contents API per ADR-0216. The script exists, is idempotent, and was written 2026-05-12. It just hasn't been executed.
-
-**Impact of the noise:** the failed Auto Review runs don't block the dependabot merge path — `dependabot_review.py` proceeds independently using user credentials. The fleet has been operating with this noise for 11 days as of 2026-05-23. Cost is fleet PR-run failure-rate dashboards looking alarming and operators (and agents) being tempted to "fix" the symptom in the wrong layer.
-
-### The wrong fixes (do not propose these)
-
-History of architectural-mismatch fixes that solved the symptom in the wrong layer:
-
-1. **AZ #1118 (2026-05-11)** — proposed deploying `REVIEWER_APP_ID` / `REVIEWER_APP_PRIVATE_KEY` to the **Dependabot secret scope** (the separate secret bucket GitHub Actions uses for Dependabot-triggered runs) on every repo. This works at the symptom level (workflow then succeeds on dependabot PRs) but is architecturally wrong because it makes Cerberus engage with dependabot, which is exactly the loop the design separates. The user's correction at the time was direct and emphatic: Cerberus is the agent fence, not a dependabot enabler. Issue closed; the architectural fix was filed as #1131.
-
-2. **Aletheia#627 / patent-general#168 (2026-05-23, by me)** — proposed deploying Cerberus secrets to specific repos to "remediate" the same symptom. Same wrong layer. Both closed with explanation referencing this page and AZ#1241. The "Mode B" framing in [PR-Approval-Pipeline](PR-Approval-Pipeline) has been corrected.
-
-If you find yourself proposing "deploy Cerberus secrets to fix dependabot Auto Review failures," **stop**. The correct path is to land [AZ #1241](https://github.com/martymcenroe/AssemblyZero/issues/1241) (or land it yourself via the existing patch tool if it hasn't shipped by the time you're reading this).
-
-### Genuine dependabot-side failure modes
-
-These are the kinds of failures that `dependabot_review.py` itself surfaces:
+These are the kinds of failures that `dependabot_review.py` itself surfaces and handles:
 
 | Mode | Symptom | Fix |
 |---|---|---|
@@ -194,7 +168,7 @@ These are the kinds of failures that `dependabot_review.py` itself surfaces:
 
 ---
 
-## When you'd touch the dependabot pipeline
+## When you'd use this pipeline
 
 | Situation | Action |
 |---|---|
@@ -203,16 +177,14 @@ These are the kinds of failures that `dependabot_review.py` itself surfaces:
 | Check overnight scheduled-run result | `poetry run python tools/dependabot_morning_status.py` |
 | Add a fleet-wide dep version pin | Edit each repo's pyproject (out of scope of this tool) |
 | Disable dependabot for a specific repo | Disable Dependabot security/version updates in repo settings (out of scope) |
-| Cerberus fails on a dependabot PR | Don't deploy secrets. Land [AZ #1241](https://github.com/martymcenroe/AssemblyZero/issues/1241) instead. |
 
 ---
 
-## When you'd NOT touch the dependabot pipeline
+## When this pipeline does NOT apply
 
 | Situation | Why not |
 |---|---|
-| You see auto-reviewer.yml failing on dependabot PRs | Failure is expected until [AZ #1241](https://github.com/martymcenroe/AssemblyZero/issues/1241) lands. The dependabot merge path is independent — it still works. |
-| Agent PR is stuck on `mergeable_state: blocked` | That's the Cerberus pipeline, not dependabot. See [PR-Approval-Pipeline](PR-Approval-Pipeline). |
+| Agent PR is stuck on `mergeable_state: blocked` | That's the Cerberus pipeline, not dependabot. See [Closing-the-Agent-Self-Authorization-Loop](Closing-the-Agent-Self-Authorization-Loop). |
 | pr-sentinel marked PR as `action_required` | That's a real PR-body validation issue. See `docs/runbooks/0935-pr-stuck-recovery.md`. Dependabot PRs are skipped by sentinel — this won't apply. |
 | A dependabot PR has been open for months | Likely there's a long-standing test failure. Run `/dependabot` to see why it's deferred, or `gh pr view <N> --comments` to read the failure reports the tool has been posting. |
 
@@ -223,14 +195,7 @@ These are the kinds of failures that `dependabot_review.py` itself surfaces:
 | Component | Path / URL | Notes |
 |---|---|---|
 | `/dependabot` skill | `C:\Users\mcwiz\.claude\skills\dependabot.md` | Thin wrapper around the Python tool |
-| Dependabot review tool | `AssemblyZero/tools/dependabot_review.py` | 1988 lines, author + test gates, zero-artifact cleanup |
+| Dependabot review tool | `AssemblyZero/tools/dependabot_review.py` | 987 lines, author + test gates, zero-artifact cleanup |
 | Dependabot status dashboard | `AssemblyZero/tools/dependabot_morning_status.py` | Overnight-run triage |
 | pr-sentinel webhook skip | `sentinel/src/webhook.js:78` | The early-return on `dependabot[bot]` |
-| auto-reviewer.yml current (unfixed) condition | `AssemblyZero/.github/workflows/auto-reviewer.yml:44` | Will be patched once AZ#1241 lands |
-| The unlanded fix tool | `AssemblyZero/tools/land_1131_auto_reviewer_skip_dependabot.py` | Idempotent; ready to run |
 | Runbook | `AssemblyZero/docs/runbooks/0911-dependabot-pr-audit.md` (v2.1) | Operational procedure for the skill |
-| Architectural correction | AZ#1131 (closed, never landed) | The design decision; tracked as completed but isn't |
-| Active fix issue | [AZ#1241](https://github.com/martymcenroe/AssemblyZero/issues/1241) | "Actually land #1131" — patch tool needs to be RUN |
-| Prior wrong-layer fix | AZ#1118 (2026-05-11, closed) | Deployed secrets to Dependabot scope; symptom-level patch |
-| Repeat of the wrong-layer fix | Aletheia#627 + patent-general#168 (2026-05-23, closed) | Same mistake by me today; both closed with explanation |
-
