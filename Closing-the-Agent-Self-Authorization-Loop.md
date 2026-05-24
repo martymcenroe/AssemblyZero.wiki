@@ -68,8 +68,6 @@ The pattern operationally instantiates each of the four NIST AI Risk Management 
 | **MEASURE** — machine-checkable signals before action | pr-sentinel produces a `pr-sentinel / issue-reference` Check Run on every PR. Auto-reviewer.yml polls that signal before requesting App credentials. The check's pass/fail is a measurable, persistent, queryable artifact. | `sentinel/src/checks.js`; visible in GitHub's checks UI and via `gh api /repos/.../check-runs` |
 | **MANAGE** — diagnostic procedures, recovery paths, drift detection | Failure-mode diagnostic flowchart (§ 6) with named log signatures. Recovery procedures documented per mode. Fleet-state audit (§ 7) tracks drift. Audit reports committed under `docs/audits/` by an 08xx convention. | This page + `docs/runbooks/0935-pr-stuck-recovery.md` + `docs/audits/0853-*.md` and `0854-*.md` |
 
-This is not retrofitted RMF language onto a workflow tool. The architecture was designed to be operable — failure modes, recovery paths, and audit trails were first-class concerns from the start, because the alternative is an agent autonomy story with no defensible answer when something goes wrong in production.
-
 ---
 
 ## 3. The four components
