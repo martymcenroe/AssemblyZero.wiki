@@ -25,9 +25,11 @@ Branch protection's "require 1 approving review" rule exists to break this loop 
 
 Each workaround moves the closed loop from one principal to one principal-plus-keys-the-agent-can-access. The autonomy properties are preserved; the safety property (an external check on agent-authored mutations) is not.
 
-**The class of risk this pattern addresses:** any autonomous-agent workflow whose authorization model collapses to a single principal lacks an independent acceptance gate. The risk is not that the agent acts maliciously — it's that the agent's correctness check IS the agent. Defects, prompt injections, misunderstood specs, hallucinated APIs, and silent regressions all propagate without challenge.
+**The class of risk this pattern addresses:** any autonomous-agent workflow whose authorization model collapses to a single principal lacks an independent *acceptance gate*. The risk is not that the agent acts maliciously — it's that the agent's correctness check IS the agent. Defects, prompt injections, misunderstood specs, hallucinated APIs, and silent regressions all propagate without challenge.
 
-This page documents one production-tested solution: separate the *review* identity from the *agent* identity at the GitHub App layer, and gate the review identity behind machine-validated correctness checks before allowing its credentials to issue approval.
+This is a sharper instance of a broader enterprise-agent-governance concern: how to maintain external acceptance gates on autonomous-agent workflows when the only humans in the loop are intermittent or absent. Human-in-the-loop controls are the canonical answer when a human IS present; the question this page addresses is what to do when one isn't — specifically, when the operating model requires that the agent complete the change cycle overnight, on weekends, or during scheduled automation runs, with no human reviewer available to provide the gate.
+
+This page documents one production-tested solution: separate the *review* identity from the *agent* identity at the GitHub App layer, and gate the review identity behind machine-validated correctness checks before allowing its credentials to issue approval. The pattern is GitHub-specific in implementation; the principle (separation of identity + capability-gated credentials + machine-validated preconditions) generalizes to any agent-action surface where an external acceptance gate is needed but a human is not always present (see § 10).
 
 ---
 
@@ -54,6 +56,19 @@ The agent does not have access to the Cerberus App's private key. The pr-sentine
 In both cases, the key never enters a process that the agent's prompt can influence. The agent must FIRST cause pr-sentinel's machine-validated check to pass, AND THEN wait for the reusable approval workflow to engage Cerberus's identity. Two checks in series, two distinct identities, neither under direct agent control.
 
 **The generalization:** any autonomous-agent system that needs an external acceptance gate can apply this pattern by (a) introducing a non-agent identity, (b) tying that identity's credentials to a key the agent cannot reach, and (c) gating the use of those credentials on a machine-validated precondition the agent cannot fake. The GitHub App + CF Worker pair happens to be a convenient instantiation; the principle generalizes to any signed-attestation or capability-token system.
+
+### How this maps to the NIST AI RMF functions
+
+The pattern operationally instantiates each of the four NIST AI Risk Management Framework functions in a way an audit can verify:
+
+| RMF function | What this architecture provides | Where it lives |
+|---|---|---|
+| **GOVERN** — accountability structures, role separation | The Cerberus App identity is registered, owned by the operator, and revocable independently of the agent's credentials. Operator can disable the App on any repo at any time without disabling the agent. | GitHub App settings; per-repo App installation toggle |
+| **MAP** — context, known failure modes, scope boundaries | Three named failure modes (Mode A / B / C, § 6) with explicit signatures. Adjacent threat-models (dependabot) are explicitly carved into a separate pipeline (§ 8) rather than absorbed into this one. | This wiki page + sibling [Dependabot-Pipeline](Dependabot-Pipeline) |
+| **MEASURE** — machine-checkable signals before action | pr-sentinel produces a `pr-sentinel / issue-reference` Check Run on every PR. Auto-reviewer.yml polls that signal before requesting App credentials. The check's pass/fail is a measurable, persistent, queryable artifact. | `sentinel/src/checks.js`; visible in GitHub's checks UI and via `gh api /repos/.../check-runs` |
+| **MANAGE** — diagnostic procedures, recovery paths, drift detection | Failure-mode diagnostic flowchart (§ 6) with named log signatures. Recovery procedures documented per mode. Fleet-state audit (§ 7) tracks drift. Audit reports committed under `docs/audits/` by an 08xx convention. | This page + `docs/runbooks/0935-pr-stuck-recovery.md` + `docs/audits/0853-*.md` and `0854-*.md` |
+
+This is not retrofitted RMF language onto a workflow tool. The architecture was designed to be operable — failure modes, recovery paths, and audit trails were first-class concerns from the start, because the alternative is an agent autonomy story with no defensible answer when something goes wrong in production.
 
 ---
 
@@ -154,6 +169,8 @@ Failure of any one → auto-approval doesn't work, the PR sits on `mergeable_sta
 ---
 
 ## 6. Three failure modes (with diagnostics)
+
+An architecture without explicit failure modes is an architecture that cannot be operated. The three named modes below have observed run-log signatures, diagnostic procedures, and documented recovery paths — designed for incident-response use, not post-hoc forensics. A new failure mode encountered in production should be added to this taxonomy with the same shape (symptom + signature + cause + recovery + repos-affected) so the next operator (or agent) hits a documented surface, not a blank wall.
 
 ### Mode A — OLD caller format (`startup_failure`)
 
@@ -267,10 +284,34 @@ For full architecture of the dependabot pipeline — including the explicit `web
 | **Deployer consolidation** — delete the broken `deploy_auto_reviewer_workflow.py`, extend `deploy_auto_reviewer_fleet.py` with `--repos`, migrate auth to ADR-0216 in-process classic PAT | Scoped, partially executed | `AssemblyZero#1193` |
 | **Worker reliability** — if the pr-sentinel CF Worker goes down, no PRs validate; if Approach 2 ships, an outage halts approvals fleet-wide | Acceptable risk for solo-operator scale; would need redundancy at team scale | (not currently filed) |
 | **App permission widening for Approach 2** — extending pr-sentinel to also approve would require `Pull Requests: write`, triggering re-consent on every installed repo | Open architectural decision | comment thread on `AssemblyZero#764` |
+| **Content-correctness validation is NOT in scope** — this architecture validates WHO approves a change, not WHETHER the change is correct. An agent that produces a working PR with a fabricated citation in the description, or one that resolves an issue without actually fixing the underlying defect, passes every gate documented here. Content-grounding, citation validity, hallucination detection, and semantic correctness are separate concerns that require their own evaluation pipelines, layered on top of this one. The CLAUDE.md rules and pr-sentinel's PR-body validation provide partial coverage (e.g., "every PR must reference an open issue"); deeper content evaluation is unimplemented and would be a sibling architectural concern, not an extension of this one. | Acknowledged design boundary | (not currently filed) |
 
 ---
 
-## 10. Cross-references
+## 10. The pattern, generalized
+
+The implementation on this page is GitHub-specific. The architectural pattern is not. The same shape applies wherever an autonomous-agent system needs an external acceptance gate on a mutation and a human is not always available to provide one. The pattern has three load-bearing elements:
+
+| Element | What it requires | Example beyond GitHub PRs |
+|---|---|---|
+| **Identity separation** | A second identity, distinct from the agent's, whose credentials live outside any process the agent can influence | Agent drafts an outbound email → a separate signing identity (held in a dedicated service) signs only after content validation passes |
+| **Capability gating** | The non-agent identity does NOT act on its own — it acts only when a machine-validated precondition is satisfied | The signing identity refuses to sign if the email body fails a classifier for `confidential_data` or `unverified_claims` |
+| **Auditable signal** | The validation step produces a persistent, queryable artifact (not just a transient log line) — so a later auditor can answer "what passed, what failed, when, why" | The classifier writes its decision to an audit log with the message ID, classifier version, score, and reason — analogous to GitHub's Check Runs |
+
+Other instances where this shape applies cleanly:
+
+- **Agent-issued database writes** → a separate writer role, scoped to specific tables, that accepts requests only when accompanied by a signed schema-validation token from a non-agent validator
+- **Agent-published documents** (technical briefs, member-facing reports) → a separate publishing identity that requires passing a content-evaluation gate (citation-validity, hallucination-rate threshold, source-attribution completeness) before signing the publish action
+- **Agent-initiated financial actions** → a separate transaction-signing identity gated on policy-rule evaluation (amount thresholds, counterparty allowlists, regulatory classification)
+- **Agent-modified configuration** (Kubernetes manifests, Terraform plans) → a separate apply identity gated on `terraform plan` review and policy-as-code validation
+
+In each case the architectural choices are the same: who holds the second identity's credentials, what the machine-validated precondition is, where the audit artifact lives, what the failure modes are. The GitHub PR architecture documented above is one well-understood instance; the framework-independent shape is what's worth extracting for the next agent-action surface that needs it.
+
+The reason this generalization matters: an enterprise that builds N agent-action surfaces (PRs, emails, DB writes, document publishes, config applies, financial actions, …) does not want N bespoke governance pipelines. It wants ONE pattern instantiated N times, with consistent failure-mode taxonomy, consistent audit artifacts, consistent recovery procedures, and consistent reasoning about what's in scope vs out of scope. The pattern above is one example of what that singular shape looks like when applied to one surface.
+
+---
+
+## 11. Cross-references
 
 - [Dependabot-Pipeline](Dependabot-Pipeline) — the sibling pipeline that intentionally does NOT use Cerberus, and why
 - `AssemblyZero/docs/standards/0016-pr-sentinel-system-architecture.md` — canonical architecture spec
@@ -286,3 +327,4 @@ For full architecture of the dependabot pipeline — including the explicit `web
 | Date | Change | Why |
 |---|---|---|
 | 2026-05-23 | Page created by consolidating prior `Cerberus-PR-Governance` (policy summary) and `PR-Approval-Pipeline` (technical architecture). Reframed to lead with the agent self-authorization safety problem. Three failure modes catalogued with diagnostic procedures. Adjacent dependabot pipeline cross-referenced. | The prior split into two pages required reading both to understand the system, and the policy-summary page had a sequence diagram that was conceptually but not technically accurate. Consolidation makes the architectural pattern legible as a single coherent unit. |
+| 2026-05-23 (later same day) | Added NIST AI RMF mapping table to § 2, lead sentence on failure-mode taxonomy in § 6, content-correctness boundary acknowledgment in § 9, and new § 10 "The pattern, generalized" abstracting the shape beyond GitHub PRs to other agent-action surfaces (emails, DB writes, document publishes, financial actions). | Page reused as evidence in an EPRI Enterprise Agentic AI Architect application; the additions make explicit the framework-mapping and the framework-independent shape that an enterprise-agent-governance reader expects to find. |
