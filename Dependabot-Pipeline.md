@@ -234,8 +234,3 @@ These are the kinds of failures that `dependabot_review.py` itself surfaces:
 | Prior wrong-layer fix | AZ#1118 (2026-05-11, closed) | Deployed secrets to Dependabot scope; symptom-level patch |
 | Repeat of the wrong-layer fix | Aletheia#627 + patent-general#168 (2026-05-23, closed) | Same mistake by me today; both closed with explanation |
 
-## Change history
-
-| Date | Change | Author |
-|---|---|---|
-| 2026-05-23 | Page created. Architectural separation of the dependabot pipeline from the Cerberus pipeline made explicit, after a session where the wrong-layer "deploy secrets" mistake was repeated despite the prior 2026-05-12 correction (#1131). The mistake is now expensive enough to deserve its own wiki page. | Claude Opus 4.7 (under user direction after they specifically called out the misunderstanding) |
