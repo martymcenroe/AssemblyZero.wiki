@@ -251,7 +251,7 @@ The reopen re-fires the `pull_request` event which re-triggers Auto Review.
 |---|---|---|
 | Auto-reviewer.yml deployed, new format | ~53 callers | Aletheia, Clio, dispatch, Hermes, sextant, unleashed, Talos (AssemblyZero hosts the reusable at this path, not a caller — its caller is at `auto-reviewer-caller.yml`) |
 | Auto-reviewer.yml deployed, old format (Mode A) | 2 | comp-environ, gh-galaxy-quest |
-| Auto-reviewer.yml fires on dependabot PRs and fails (Mode B) | fleet-wide on dependabot-enabled repos | Aletheia + patent-general both observed with dependabot-PR failure rates in the tens of percent range (snapshot 2026-05-23 in `AssemblyZero#1241`: Aletheia 72%, patent-general 18%). `AssemblyZero#1241` was closed NOT_PLANNED 2026-05-24; the underlying patch tool still hasn't run. Now tracked under `AssemblyZero#1281`. |
+| Auto-reviewer.yml fires on dependabot PRs and fails (Mode B) | fleet-wide on dependabot-enabled repos | Aletheia + patent-general both observed with dependabot-PR failure rates in the tens of percent range (snapshot 2026-05-23 in `AssemblyZero#1241`: Aletheia 72%, patent-general 18%). `AssemblyZero#1241` was closed NOT_PLANNED 2026-05-24; the patch is now tracked as an owner-only web-UI procedure under `AssemblyZero#1251` (catastrophic blast radius — 53 fleet repos consume the reusable via `@main` — so no scripted path is sanctioned). |
 | Auto-reviewer.yml absent | unknown — needs audit | likely forks or experimental repos |
 
 A repo can be in BOTH Mode B and have NEW format simultaneously (Aletheia is exactly this — the caller file is correct, but `auto-reviewer.yml` should not have been firing on its dependabot PRs in the first place).
@@ -275,7 +275,7 @@ For full architecture of the dependabot pipeline — including the explicit `web
 | Area | Status | Tracking |
 |---|---|---|
 | **Per-repo secret deployment** — `REVIEWER_APP_ID` + `REVIEWER_APP_PRIVATE_KEY` must be deployed to every new repo via `tools/deploy_cerberus_secrets.py`. Scales linearly with repo count. | Open — Approach 2 (server-side CF Worker approval) would eliminate per-repo deployment entirely. | `AssemblyZero#764` |
-| **Mode B remediation** — auto-reviewer.yml skip-dependabot patch | Patch tool exists, never run | `AssemblyZero#1281` (active tracker; `AssemblyZero#1241` closed NOT_PLANNED 2026-05-24) |
+| **Mode B remediation** — auto-reviewer.yml skip-dependabot patch | Owner-only web-UI procedure documented; not yet executed | `AssemblyZero#1251` (procedure; `AssemblyZero#1241` closed NOT_PLANNED 2026-05-24 — patch tool stays unused, web-UI path replaces it) |
 | **Mode A remediation** — comp-environ + gh-galaxy-quest redeploy with new format | Tracked per-repo | `comp-environ#11`, `gh-galaxy-quest#5` |
 | **Deployer consolidation** — delete the broken `deploy_auto_reviewer_workflow.py`, extend `deploy_auto_reviewer_fleet.py` with `--repos`, migrate auth to ADR-0216 in-process classic PAT | Scoped, partially executed | `AssemblyZero#1193` |
 | **Worker reliability** — if the pr-sentinel CF Worker goes down, no PRs validate; if Approach 2 ships, an outage halts approvals fleet-wide | Acceptable risk for solo-operator scale; would need redundancy at team scale | (not currently filed) |
