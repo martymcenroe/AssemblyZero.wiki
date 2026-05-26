@@ -124,9 +124,9 @@ Location: `C:\Users\mcwiz\Projects\AssemblyZero\tools\dependabot_review.py` (987
 
 ### Deferred-PR path (on pytest red)
 
-1. `gh pr review --comment` with a structured failure report (attributable review, accrues Code Review credit per #1091).
-2. If branch is stale: `@dependabot rebase`.
-3. If a multi-package PR: `@dependabot recreate` (forces dependabot to re-open as per-package PRs which can then be retried individually).
+1. `gh pr review --comment` (via `review_comment_on_pr`) with a structured failure report (attributable review, accrues Code Review credit per #1091).
+2. If branch is stale: `@dependabot rebase`. (Takes precedence over #3 below — stale-branch check fires first via `if/elif`.)
+3. Else if a multi-package PR: `@dependabot recreate` (forces dependabot to re-open as per-package PRs which can then be retried individually).
 
 ### Cleanup contract (every exit path)
 
@@ -145,7 +145,7 @@ Lines 487-552 — zero persistent disk artifacts after ANY exit (success, defer,
 Companion tool. Dashboard for scheduled overnight runs:
 
 1. Reads the scheduled-task log file (default: `C:/Users/mcwiz/Projects/dependabot-fleet.log`)
-2. Checks the log tail for completion markers (`| OK |` vs `| EXIT |` vs `| ERROR |`)
+2. Checks the log tail for completion markers (`| OK |` vs `| EXIT ` vs `| ERROR |` — note `EXIT ` has a trailing space rather than a closing pipe)
 3. Lists fleet-wide open dependabot PRs via `gh search prs --author app/dependabot`
 4. Reports the user's Code Review profile stat (unique PRs reviewed all-time)
 5. Shows PRs closed on a specified date (default: today)
@@ -160,10 +160,10 @@ These are the kinds of failures that `dependabot_review.py` itself surfaces and 
 
 | Mode | Symptom | Fix |
 |---|---|---|
-| **Test failure** | `poetry run pytest` returns non-zero | Tool defers PR with structured comment. Operator either: fixes the underlying compatibility issue; or rejects the dep version. Tool may post `@dependabot rebase` (if branch is stale) or `@dependabot recreate` (if multi-package PR) to refresh. |
-| **Stale branch** | PR is behind base; `gh pr merge` would fail | Tool posts `@dependabot rebase` and defers. Next run will pick it up. |
+| **Test failure** | `poetry run pytest` returns non-zero | Tool defers PR with structured comment. Operator either: fixes the underlying compatibility issue; or rejects the dep version. Tool may post `@dependabot rebase` (if branch is stale) — else if it's a multi-package PR, `@dependabot recreate` (forces dependabot to re-open as per-package PRs). |
+| **Stale branch** | Detected (a) as sub-diagnosis after test-failure (`dependabot_review.py:625`), or (b) when `mergeable_state` returns `dirty` after green tests (`:663-666`) — there is no pre-test stale check | Tool posts `@dependabot rebase` and defers. Next run will pick it up. |
 | **Multi-package PR with one bad package** | Tests fail because of one package among N | Tool posts `@dependabot recreate`; dependabot re-opens as per-package PRs; next run processes them individually. |
-| **Audit worktree cleanup failure** | Windows file lock on poetry venv prevents `git worktree remove` | Tool evicts the venv first (per #944) then retries the worktree remove. Failure prints `CLEANUP FAILURE` to stderr but does NOT flip the PR's outcome. Manual cleanup via `git worktree prune` may be needed if cleanup repeatedly fails. |
+| **Audit worktree cleanup failure** | Windows file lock on poetry venv prevents `git worktree remove` | Tool evicts the venv first (per #944) then attempts the worktree remove (single attempt; no retry loop). Failure prints `CLEANUP FAILURE` to stderr but does NOT flip the PR's outcome. Manual cleanup via `git worktree prune` may be needed if cleanup repeatedly fails. |
 | **Stuck wedge** | Same dep version keeps failing tests run after run | The dep itself is genuinely incompatible. Either pin to an older known-good version (override dependabot's update) or accept the upgrade and fix the breakage in code. Not a tool bug. |
 
 ---
@@ -197,5 +197,5 @@ These are the kinds of failures that `dependabot_review.py` itself surfaces and 
 | `/dependabot` skill | `C:\Users\mcwiz\.claude\skills\dependabot.md` | Thin wrapper around the Python tool |
 | Dependabot review tool | `AssemblyZero/tools/dependabot_review.py` | 987 lines, author + test gates, zero-artifact cleanup |
 | Dependabot status dashboard | `AssemblyZero/tools/dependabot_morning_status.py` | Overnight-run triage |
-| pr-sentinel webhook skip | `sentinel/src/webhook.js:78` | The early-return on `dependabot[bot]` |
-| Runbook | `AssemblyZero/docs/runbooks/0911-dependabot-pr-audit.md` (v2.1) | Operational procedure for the skill |
+| pr-sentinel webhook skip | `sentinel/src/webhook.js:78-79` | The early-return on `dependabot[bot]` (check on `:78`, `return` on `:79`) |
+| Runbook | `AssemblyZero/docs/runbooks/0911-dependabot-pr-audit.md` (v2.3) | Operational procedure for the skill |
