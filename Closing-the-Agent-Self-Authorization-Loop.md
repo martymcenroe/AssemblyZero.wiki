@@ -1,6 +1,6 @@
 # Closing the Agent Self-Authorization Loop: Separating Identity as a Pattern for AI-Safe PR Governance
 
-> A GitHub-App-based separation-of-identity pattern that prevents an autonomous coding agent from approving its own work, even when the agent runs entirely under the operator's credentials. Live in production across 58 repositories.
+> A GitHub-App-based separation-of-identity pattern that prevents an autonomous coding agent from approving its own work, even when the agent runs entirely under the operator's credentials. Live in production across the fleet (~60 repositories).
 
 ---
 
@@ -79,13 +79,13 @@ The implementation is four discrete pieces. Each is independently failable; unde
 - **What it is:** a Cloudflare Worker, separate from the AssemblyZero repo. Source: `C:\Users\mcwiz\Projects\sentinel\src\` (5 JS files: `index.js`, `webhook.js`, `validate.js`, `checks.js`, `auth.js`). Deployed via `wrangler` (`sentinel/wrangler.toml`).
 - **Identity:** a GitHub App distinct from Cerberus, with its own App ID and private key (stored in the CF Worker environment, not in repo secrets).
 - **What it does:** receives `pull_request` webhooks, validates the PR body for an issue reference (`Closes #N`, `Fixes #N`, `Resolves #N`, or explicit `No-Issue: <reason>`), and creates a Check Run on the PR's head commit named `pr-sentinel / issue-reference`.
-- **Evidence:** HMAC verification at `sentinel/src/webhook.js:14-46`; issue-ref regex at `sentinel/src/validate.js:24-29`; Check Run creation at `sentinel/src/checks.js:13-55`; JWT generation + installation token exchange at `sentinel/src/auth.js:71-100`; event subscription (`pull_request`: opened/edited/reopened/synchronize, skips Dependabot) at `sentinel/src/webhook.js:71-78`.
+- **Evidence:** HMAC verification at `sentinel/src/webhook.js:14-46`; issue-ref regex definitions at `sentinel/src/validate.js:6-9` (tested at `:16-37`); Check Run creation at `sentinel/src/checks.js:13-55`; JWT generation at `sentinel/src/auth.js:41-62`; installation-token exchange at `sentinel/src/auth.js:71-100`; event subscription (`pull_request`: opened/edited/reopened/synchronize, skips Dependabot) at `sentinel/src/webhook.js:71-78`.
 - **Permission required:** `Checks: write` (to create Check Runs on the PR's head commit).
 
 ### 3.2 auto-reviewer.yml — the reusable workflow
 
 - **Where:** `AssemblyZero/.github/workflows/auto-reviewer.yml`. One file; the canonical source.
-- **What it does:** when invoked from any target repo's caller workflow, polls the PR's Check Runs until the required check (`pr-sentinel / issue-reference` by default) reaches a terminal state. If passed, generates a Cerberus App token and POSTs an approving review.
+- **What it does:** when invoked from any target repo's caller workflow, polls the PR's Check Runs until the required check reaches a terminal state, then POSTs an approving review. The default `required_checks` input is the literal substring `"issue-reference"`, matched via `select(.name | contains(...))` against the worker-registered check name `pr-sentinel / issue-reference`.
 - **Trigger:** `workflow_call` — runs only when invoked as a reusable workflow.
 - **Evidence:** poll loop (up to 10 min, 30 × 20s) at `auto-reviewer.yml:53-101`; App token generation via `actions/create-github-app-token@v1` at `auto-reviewer.yml:46-51`; POST approving review at `auto-reviewer.yml:103-116`.
 - **Inputs:** `inputs.required_checks` (string, default `"issue-reference"`).
@@ -104,7 +104,7 @@ The implementation is four discrete pieces. Each is independently failable; unde
 ### 3.4 Cerberus — the "AssemblyZero Reviewer" GitHub App
 
 - **What it is:** a GitHub App registered on the operator's account. App ID `3079970`. Private key (PEM file) generated once when the App was created.
-- **Naming:** "Cerberus" is the colloquial name used in `Projects/CLAUDE.md` and per-repo CLAUDE.md files. The GitHub App's display name is "AssemblyZero Reviewer." Same thing.
+- **Naming:** "Cerberus" is the colloquial name used in `Projects/CLAUDE.md` and per-repo CLAUDE.md files. The GitHub App's slug is `cerberus-az` (settings URL: `https://github.com/settings/apps/cerberus-az`; bot login: `cerberus-az[bot]`). Same App. (The string "AssemblyZero Reviewer" appears in some stale workflow comments — predates the current slug.)
 - **What it does:** authenticates the approving-review POST that `auto-reviewer.yml` fires after pr-sentinel passes. It is a passive identity — the App receives no webhooks, runs no code, and holds no state. The work is done by the `auto-reviewer.yml` workflow, which generates a fresh installation token from the App's credentials each run and uses that token to POST the approving review.
 - **Evidence the App actually exists:** the auto-reviewer.yml workflow uses `actions/create-github-app-token@v1` which would loudly fail across all 60+ deployments if the App were unregistered. Spot-verified 2026-05-23 — AssemblyZero, Aletheia, Clio, dispatch all see successful Cerberus-attributed approvals on recent runs.
 
@@ -130,11 +130,11 @@ sequenceDiagram
     and auto-reviewer path (in target repo)
         GH->>AR: workflow trigger:<br/>pull_request.opened on main
         Note over AR: caller in target repo invokes<br/>reusable in AssemblyZero
+        AR->>CER: actions/create-github-app-token<br/>(APP_ID + PRIVATE_KEY)
+        CER-->>AR: installation token
         AR->>GH: GET /check-runs (poll up to 10 min)<br/>looking for required_checks
         GH-->>AR: check-runs list
         AR->>AR: required check passed?
-        AR->>CER: actions/create-github-app-token<br/>(APP_ID + PRIVATE_KEY)
-        CER-->>AR: installation token
         AR->>GH: POST /pulls/N/reviews<br/>event: APPROVE<br/>auth: Cerberus token
         GH-->>AR: review created
     end
@@ -156,9 +156,9 @@ For a repo to participate in auto-approval, all three of:
 
 | Requirement | How to verify |
 |---|---|
-| **File**: `.github/workflows/auto-reviewer.yml` (caller, new format) | `gh api repos/martymcenroe/{REPO}/contents/.github/workflows/auto-reviewer.yml --jq '.content' \| base64 -d \| head -5` — first line should be `name: Auto Review` (the literal value, capitalized with a space) |
+| **File**: `.github/workflows/auto-reviewer.yml` (caller, new format) | `gh api repos/martymcenroe/{REPO}/contents/.github/workflows/auto-reviewer.yml --jq '.content' \| base64 -d \| head -5` — first line should be `name: Auto Review` (the literal value, capitalized with a space). **Skip AssemblyZero itself** — its file at this path is the reusable workflow source (returns `name: auto-reviewer`); AZ's caller lives at `auto-reviewer-caller.yml`. |
 | **Secrets**: `REVIEWER_APP_ID` and `REVIEWER_APP_PRIVATE_KEY` | `gh api repos/martymcenroe/{REPO}/actions/secrets` (requires elevated PAT). Alternative: search recent Auto Review run logs for `Input required and not supplied: app-id` — if present, secret is missing |
-| **Branch protection**: `pr-sentinel / issue-reference` required check + 1 approving review + `enforce_admins: true` | `gh api repos/martymcenroe/{REPO}/branches/main/protection --jq '{enforce_admins: .enforce_admins.enabled, required_approving_review_count: .required_pull_request_reviews.required_approving_review_count, required_checks: .required_status_checks.contexts}'` |
+| **Branch protection**: `pr-sentinel / issue-reference` required check + 1 approving review + `enforce_admins: true` | `gh api repos/martymcenroe/{REPO}/branches/main/protection --jq '{enforce_admins: .enforce_admins.enabled, required_approving_review_count: .required_pull_request_reviews.required_approving_review_count, required_checks: .required_status_checks.contexts}'` (also requires elevated PAT — fine-grained returns 403) |
 
 Failure of any one → auto-approval doesn't work, the PR sits on `mergeable_state: blocked`, and the operator (or agent) must diagnose per § 6 below.
 
@@ -206,11 +206,11 @@ jobs:
       REVIEWER_APP_PRIVATE_KEY: ${{ secrets.REVIEWER_APP_PRIVATE_KEY }}
 ```
 
-**Why the old format breaks:** the reusable `auto-reviewer.yml` declares `inputs:` and `secrets:` blocks as required. `secrets: inherit` is GitHub's catch-all but does not cleanly propagate the named secrets the reusable explicitly requires. The old format also has no `permissions:` block, so the default `GITHUB_TOKEN` lacks the scopes the reusable needs. GitHub rejects the workflow at job startup.
+**Why the old format breaks:** the reusable `auto-reviewer.yml` declares required `inputs:`, `secrets:`, and a `permissions:` block. The old format is missing the explicit `permissions:` block (default `GITHUB_TOKEN` lacks `pull-requests: write` + `checks: read`) AND uses `secrets: inherit` without an explicit named-secret mapping. The dispositive cause of `startup_failure` is most likely the missing `permissions:` block; `secrets: inherit` does propagate within the same owner per GitHub docs but isn't guaranteed against a reusable's strict named-secrets contract. Both factors co-occur in every observed Mode A failure. `AssemblyZero#1193` hedges similarly.
 
 **Repos affected (verified 2026-05-23):** `martymcenroe/comp-environ`, `martymcenroe/gh-galaxy-quest` — both in the old format, confirmed via `gh api`. Tracked in `comp-environ#11` and `gh-galaxy-quest#5`.
 
-**Fix:** redeploy with the new format. The deployer that ships the new format is `AssemblyZero/tools/deploy_auto_reviewer_fleet.py` (`CALLER_WORKFLOW` constant at lines 33-56). The deployer that ships the old format is `AssemblyZero/tools/deploy_auto_reviewer_workflow.py` (same constant name, different content — this is the source of every Mode A repo today, and is up for deletion under `AssemblyZero#1193`).
+**Fix:** redeploy with the new format. The deployer that ships the new format is `AssemblyZero/tools/deploy_auto_reviewer_fleet.py` (`CALLER_WORKFLOW` constant at lines 33-56). The deployer that ships the old format is `AssemblyZero/tools/deploy_auto_reviewer_workflow.py` (same constant name, different content — this is the source of every Mode A repo today; `CALLER_WORKFLOW` constant update tracked under `AssemblyZero#1193`).
 
 ### Mode B — workflow fires on dependabot PRs, fails for the wrong reason
 
@@ -232,7 +232,7 @@ This wrong-layer fix was proposed and partially executed in `AssemblyZero#1118` 
 
 **Run-log signature:** `gh: Bad credentials (HTTP 401)` at the `gh api repos/.../pulls/N/reviews` call inside the workflow's "Submitting approving review as GitHub App" step.
 
-**Observed 2026-05-23 once** on AssemblyZero PR #1240 — close-reopen recovery via the documented procedure cleared it on the very next run with no other change. **Root cause unknown.** Possible: GitHub App token issuance race; brief App revocation/reinstall; GitHub infrastructure flake at token-creation time.
+**Observed 2026-05-23 once** on AssemblyZero PR #1240 — close-reopen recovery via the documented procedure cleared it on the very next run with no other change. **Root cause unknown.** The `Generate App token` step succeeded (step 2 conclusion: success); failure occurred at REST API call time using the already-issued token. Better hypothesis space: token-acceptance race / App-installation propagation delay between the token-issuance host and the review-API host; transient API auth-server flake; brief App revocation/reinstall during the few-second window between token generation and use.
 
 The label "transient" is a hypothesis, not a diagnosis. If Mode C recurs, capture the App's installation events around the failure and the workflow-run logs from both the failing run and the recovery run. Do not relabel a recurring unknown as "intermittent."
 
@@ -249,9 +249,9 @@ The reopen re-fires the `pull_request` event which re-triggers Auto Review.
 
 | Status | Count | Examples |
 |---|---|---|
-| Auto-reviewer.yml deployed, new format | ~54 | AssemblyZero, Aletheia, Clio, dispatch, Hermes, sextant, unleashed |
+| Auto-reviewer.yml deployed, new format | ~53 callers | Aletheia, Clio, dispatch, Hermes, sextant, unleashed, Talos (AssemblyZero hosts the reusable at this path, not a caller — its caller is at `auto-reviewer-caller.yml`) |
 | Auto-reviewer.yml deployed, old format (Mode A) | 2 | comp-environ, gh-galaxy-quest |
-| Auto-reviewer.yml fires on dependabot PRs and fails (Mode B) | fleet-wide on dependabot-enabled repos | Aletheia (72% failure on dependabot/pip/*), patent-general (18%) — should disappear when `AssemblyZero#1241` lands the patch |
+| Auto-reviewer.yml fires on dependabot PRs and fails (Mode B) | fleet-wide on dependabot-enabled repos | Aletheia + patent-general both observed with dependabot-PR failure rates in the tens of percent range (snapshot 2026-05-23 in `AssemblyZero#1241`: Aletheia 72%, patent-general 18%). `AssemblyZero#1241` was closed NOT_PLANNED 2026-05-24; the underlying patch tool still hasn't run. Now tracked under `AssemblyZero#1281`. |
 | Auto-reviewer.yml absent | unknown — needs audit | likely forks or experimental repos |
 
 A repo can be in BOTH Mode B and have NEW format simultaneously (Aletheia is exactly this — the caller file is correct, but `auto-reviewer.yml` should not have been firing on its dependabot PRs in the first place).
@@ -275,7 +275,7 @@ For full architecture of the dependabot pipeline — including the explicit `web
 | Area | Status | Tracking |
 |---|---|---|
 | **Per-repo secret deployment** — `REVIEWER_APP_ID` + `REVIEWER_APP_PRIVATE_KEY` must be deployed to every new repo via `tools/deploy_cerberus_secrets.py`. Scales linearly with repo count. | Open — Approach 2 (server-side CF Worker approval) would eliminate per-repo deployment entirely. | `AssemblyZero#764` |
-| **Mode B remediation** — auto-reviewer.yml skip-dependabot patch | Patch tool exists, never run | `AssemblyZero#1241` |
+| **Mode B remediation** — auto-reviewer.yml skip-dependabot patch | Patch tool exists, never run | `AssemblyZero#1281` (active tracker; `AssemblyZero#1241` closed NOT_PLANNED 2026-05-24) |
 | **Mode A remediation** — comp-environ + gh-galaxy-quest redeploy with new format | Tracked per-repo | `comp-environ#11`, `gh-galaxy-quest#5` |
 | **Deployer consolidation** — delete the broken `deploy_auto_reviewer_workflow.py`, extend `deploy_auto_reviewer_fleet.py` with `--repos`, migrate auth to ADR-0216 in-process classic PAT | Scoped, partially executed | `AssemblyZero#1193` |
 | **Worker reliability** — if the pr-sentinel CF Worker goes down, no PRs validate; if Approach 2 ships, an outage halts approvals fleet-wide | Acceptable risk for solo-operator scale; would need redundancy at team scale | (not currently filed) |
@@ -286,7 +286,7 @@ For full architecture of the dependabot pipeline — including the explicit `web
 
 ## 10. The pattern, generalized
 
-The implementation on this page is GitHub-specific. The architectural pattern is not. The same shape applies wherever an autonomous-agent system needs an external acceptance gate on a mutation and a human is not always available to provide one. The pattern has three load-bearing elements:
+The implementation on this page is GitHub-specific. The architectural pattern is not. The same shape applies wherever an autonomous-agent system needs an external acceptance gate on a mutation and a human is not always available to provide one. The pattern decomposes into three load-bearing elements (the first two restate §2's identity-separation + capability-gating; the third surfaces the persistent-artifact form of §2's machine-validated precondition):
 
 | Element | What it requires | Example beyond GitHub PRs |
 |---|---|---|
