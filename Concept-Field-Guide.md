@@ -601,6 +601,25 @@ This guide starts with the load-bearing five concepts and grows from there. If a
 
 ---
 
+## Retrieval Stack (RAG and Beyond)
+
+**One-line definition:** AssemblyZero layers four retrieval techniques — vector RAG, AST-based structural lookup, full-file CAG, and AST-summary CAG — each fired where it fits the pipeline stage's information need.
+
+**30-second read:** No single retrieval technique covers every stage of the workflow. Vector RAG (ChromaDB + sentence-transformers) retrieves chunks for LLD context and code examples. AST traversal extracts structural information from Python source. Full-file loading hands the spec writer the current state of every file it will modify. AST-summary loading gives the coder the shape of completed files without their full bodies. The architecture matches technique to information need rather than picking one and forcing universal use.
+
+**3-minute deep-dive:**
+- **Classic RAG** (`assemblyzero/rag/`): ChromaDB persistent + sentence-transformers `all-MiniLM-L6-v2` (384-dim, local). Two use-cases: the Librarian (governance docs for LLD), Codebase Retrieval (code examples for the coder node). Fail-open everywhere.
+- **AST-based structural retrieval**: Python's native `ast` module. Both pre-processes code for RAG chunking AND runs stand-alone for symbol validation, completeness checking, structural pattern matching.
+- **Full-file CAG**: `analyze_codebase.py` N1 reads entire LLD-listed files (1MB cap, 15KB excerpt budget) for the spec writer. The model sees the actual current state, not retrieved approximations.
+- **AST-summary CAG**: `summarize_file_for_context` extracts imports + signatures + docstrings only for accumulated completed files in multi-file generation. 20KB → 2-3KB per file (issue #373).
+- **Decision rule**: conceptual question → RAG; structural question → AST; current-state question (small, known file set) → full-file CAG; surface-only question (already-built dependencies) → summary CAG.
+
+**Show me:** [[RAG-and-Beyond]] for the full write-up with Mermaid diagrams · code: `assemblyzero/rag/`, `assemblyzero/workflows/implementation_spec/nodes/analyze_codebase.py`, `assemblyzero/workflows/testing/nodes/implementation/context.py` · issues: #88 (Librarian), #92 (Codebase Retrieval), #113 (Vector DB foundation), #373 (Summary CAG), #534 (Spelunking)
+
+**Related concepts:** [[#Multi-Agent Orchestration]] · [[#Prompt Economics]] · [[#Workflow Reliability]] · [[#Cache Discipline (cache-warm vs cache-cold)]]
+
+---
+
 ## How this guide grows
 
 This page started with five entries and has expanded with twenty-five more. Additions live alongside, not replace. The shape per entry is fixed — if a new entry doesn't fit it, the gap is in the template, not the concept.

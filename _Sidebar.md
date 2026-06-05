@@ -42,6 +42,7 @@
 
 - [Dramatis Personae](Dramatis-Personae)
 - [Multi-Agent Orchestration](Multi-Agent-Orchestration)
+- [RAG and Beyond](RAG-and-Beyond) — the four-layer retrieval stack
 - [Gemini Verification](Gemini-Verification)
 - [Governance Gates](Governance-Gates)
 - [How AssemblyZero Learns](How-AssemblyZero-Learns)
