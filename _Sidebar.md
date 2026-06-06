@@ -128,6 +128,7 @@
 ### Reference
 
 - [Concept Field Guide](Concept-Field-Guide)
+- [State of Activation](State-of-Activation) — what's live, dormant, historical, or metaphor
 - [Audits Catalog](Audits-Catalog)
 - [Tools Reference](Tools-Reference)
 
