@@ -15,13 +15,18 @@ This page maps what each technique is, where it lives in code, when it fires, an
 | 3. Full-file loading (CAG-style, capped) | The *entire current content* of files the LLD targets, up to 1MB per file, excerpted to 15KB | `assemblyzero/workflows/implementation_spec/nodes/analyze_codebase.py` (N1 stage) | Spec writer's "what does the file say today?" question |
 | 4. Compact AST-summary context | Imports + class / function signatures + docstrings only, no bodies | `assemblyzero/workflows/testing/nodes/implementation/context.py:summarize_file_for_context` | Multi-file generation accumulation — keeps shape of completed files without paying full-body context cost |
 
-Adjacent systems (retrieval-shaped but not retrieval-core):
+Adjacent active infrastructure:
 
 | System | What it does | Where |
 |---|---|---|
-| Spelunking | Regex-extracts factual claims from Markdown documents and verifies them against the codebase | `assemblyzero/spelunking/` (issue #534) |
-| Janitor probes | Specialized scanners — `adr_collision`, `dead_references`, `drift`, `harvest`, `inventory_drift`, `links`, `persona_status`, `readme_claims`, `stale_timestamps`, `todo`, `worktrees` | `assemblyzero/workflows/janitor/probes/` |
 | Anthropic prompt caching | Keeps the previous turn's prefix warm for 5 minutes — the infrastructure CAG depends on | `assemblyzero/core/llm_provider.py`, `assemblyzero/core/config.py` |
+
+Historical retrieval-adjacent modules (built; no current callers wired into active workflow paths):
+
+| Module | What it was for | Where | Current status |
+|---|---|---|---|
+| Spelunking | Regex-extracts factual claims from Markdown documents and verifies them against the codebase (issue #534) | `assemblyzero/spelunking/` | Module + tests present. No call sites in `assemblyzero/` or `tools/` beyond the module's own tests. The DEATH workflow's `drift_scorer.py` reimplements similar regex/glob heuristics inline rather than calling spelunking — functionally superseded inside DEATH. Last code touch: 2026-03-01. |
+| Janitor + probes | Automated repo hygiene — specialized scanners (`adr_collision`, `dead_references`, `drift`, `harvest`, `inventory_drift`, `links`, `persona_status`, `readme_claims`, `stale_timestamps`, `todo`, `worktrees`) plus fixers and a reporter (issue #94, Lu-Tze) | `assemblyzero/workflows/janitor/` | CLI entry point at `tools/run_janitor_workflow.py` is real and functional (argparse + graph builder), and an integration test exists. No scheduled invocation found; last code touch on the janitor module: 2026-03-06. |
 
 ---
 
@@ -166,13 +171,23 @@ In practice:
 
 ---
 
-## Adjacent systems
-
-**Spelunking** (`assemblyzero/spelunking/`, issue #534) regex-extracts factual claims from Markdown documents (file counts, "last updated" timestamps, named files, negations) and runs verifiers against them. Pattern: extract → verify → drift report. Not retrieval-for-generation; retrieval-for-audit.
-
-**Janitor probes** (`assemblyzero/workflows/janitor/probes/`) are specialized scanners — `adr_collision`, `dead_references`, `drift`, `harvest`, `inventory_drift`, `links`, `persona_status`, `readme_claims`, `stale_timestamps`, `todo`, `worktrees`. Each is a pre-built query against a specific corpus surface, not a general retrieval engine.
+## Adjacent active infrastructure
 
 **Anthropic prompt caching** (`assemblyzero/core/llm_provider.py`, `assemblyzero/core/config.py`) is the infrastructure layer that makes CAG affordable. Without it, every CAG turn would re-tokenize the prefix; with it, the prefix stays warm for 5 minutes and successive calls amortize the cost. AssemblyZero's loop pacing is calibrated against this 5-minute TTL (see [[#Cache Discipline (cache-warm vs cache-cold)]] in [[Concept-Field-Guide]]).
+
+---
+
+## Historical retrieval-adjacent modules
+
+The two modules below were built as part of the retrieval-adjacent surface. Both are present in the codebase with their tests intact, but neither is currently wired into an active workflow path. They are documented here for accurate code-surface coverage; a reader exploring the repo will encounter them.
+
+**Spelunking** (`assemblyzero/spelunking/`, issue #534) was built to regex-extract factual claims from Markdown documents (file counts, "last updated" timestamps, named files, negations) and verify them against the codebase. Pattern: extract → verify → drift report.
+
+*Status:* module + tests present. No call sites in `assemblyzero/` or `tools/` beyond the module's own tests. The DEATH workflow's `drift_scorer.py` reimplements similar regex/glob heuristics inline rather than calling spelunking — functionally superseded inside DEATH. Last code touch: 2026-03-01.
+
+**Janitor and probes** (`assemblyzero/workflows/janitor/`, issue #94 — *Lu-Tze*) was built as an automated repo-hygiene workflow. Twelve specialized probes (`adr_collision`, `dead_references`, `drift`, `harvest`, `inventory_drift`, `links`, `persona_status`, `readme_claims`, `stale_timestamps`, `todo`, `worktrees`) plus a fixers layer and a reporter, exposed via the CLI tool `tools/run_janitor_workflow.py` (argparse for `--scope`, `--auto-fix`, `--dry-run`, `--create-pr`, `--reporter`).
+
+*Status:* CLI entry point is real and functional, and an integration test exists at `tests/integration/test_janitor_workflow.py`. No scheduled invocation, no skill or runbook reference to running it, no mention in recent handoff logs. Last code touch on the janitor module: 2026-03-06. Dormant, not deleted — could be revived without rewriting.
 
 ---
 
