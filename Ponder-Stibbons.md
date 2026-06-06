@@ -4,6 +4,8 @@
 
 > *"Ponder Stibbons was the only one who did any real work."*
 
+> **Status (as of 2026-06-06):** Real code lives at `assemblyzero/workflows/requirements/nodes/ponder.py` and `ponder_rules.py` and is wired into the active LLD generation graph. **Partial activation:** the rules-application step (Ponder fixing drafts before Gemini review) is live in the workflow path; the upstream **mining → rules-promotion cycle** (described in [[Verdict-Analyzer---Template-Improvement-from-Gemini-Verdicts]]) that's supposed to keep Ponder's ruleset fresh is currently dormant — no recent verdict-mining runs feed new patterns. See [[State-of-Activation]] for the full wiki-wide audit.
+
 ---
 
 ## The Character

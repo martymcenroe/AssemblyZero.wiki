@@ -2,6 +2,8 @@
 
 > Generated from [Issue #104](../issues/104)
 
+> **Status (as of 2026-06-06):** The page header's own *Status: Draft* matches the code state. Tools exist (`tools/verdict-analyzer.py`, `tools/verdict_analyzer/`, `tools/mine_verdict_patterns.py`) but have not been touched since 2026-03-01 (#308 — the original mining-tool commit). The consumer side ([[Ponder-Stibbons]] rules in the requirements workflow) is partially live, but the mining → rules-promotion cycle is **dormant** — no recent runs feed fresh patterns to the consumer. See [[State-of-Activation]] for the full wiki-wide audit.
+
 ---
 
 ## Overview

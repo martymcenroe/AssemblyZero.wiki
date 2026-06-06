@@ -2,6 +2,8 @@
 
 > THERE IS NO JUSTICE. THERE IS JUST ME.
 
+> **Status (as of 2026-06-06):** The workflow code described here is real — `assemblyzero/workflows/death/` has six modules (`age_meter.py`, `drift_scorer.py`, `hourglass.py`, `reconciler.py`, `skill.py`, plus probes) plus an integration test. It is currently **dormant**: last code touch was 2026-05-12, a path-relocation fix (#1151) rather than feature work, and no current scheduled invocation has been found. See [[State-of-Activation]] for the full wiki-wide audit.
+
 ---
 
 ```

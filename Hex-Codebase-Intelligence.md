@@ -4,6 +4,8 @@
 
 > *"+++DIVIDE BY CUCUMBER ERROR. PLEASE REINSTALL UNIVERSE AND REBOOT+++"*
 
+> **Status (as of 2026-06-06):** "Hex" is the Discworld framing for AssemblyZero's **active RAG codebase-retrieval layer**. The capabilities described on this page — AST-based code understanding, semantic search over code chunks, smart context injection — are implemented in `assemblyzero/rag/codebase_retrieval.py` and the wider `assemblyzero/rag/` package, NOT in a module named `hex_*.py`. The implementation is real and live; the *name* is Discworld metaphor. For the actual code, technique details, and integration points, see [[RAG-and-Beyond]]. See [[State-of-Activation]] for the full wiki-wide audit.
+
 ---
 
 ## The Character

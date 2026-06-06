@@ -2,6 +2,8 @@
 
 > Generated from [Issue #93](../issues/93)
 
+> **Status (as of 2026-06-06):** The Scout workflow at `assemblyzero/workflows/scout/` and its CLI entry point `tools/run_scout_workflow.py` exist and are functional. The workflow is currently **dormant** — last code touch was 2026-03-18. The `.claude/skills/deep-research.md` skill provides a similar fan-out → fetch → verify → synthesize pattern and may have functionally superseded the in-graph Scout. See [[State-of-Activation]] for the full wiki-wide audit.
+
 ---
 
 ## Overview

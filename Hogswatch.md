@@ -3,6 +3,8 @@
 > *"Real stupidity beats artificial intelligence every time."*
 > — Hogfather
 
+> **Status (as of 2026-06-06):** This page describes Hogswatch as **ritual and tradition** rather than as an implemented feature. The "Hogswatch Protocol" below (December 21 freeze: no new issues, no deploys, agents off) is currently **not automated** — there is no scheduled task, no `.github/workflows/hogswatch.yml`, no `tools/hogswatch.py`. The protocol describes what the operator commits to on the day, not what the system enforces. See [[State-of-Activation]] for the full wiki-wide audit.
+
 ---
 
 ## The Hogfather

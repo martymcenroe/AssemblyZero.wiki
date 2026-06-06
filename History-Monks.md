@@ -4,6 +4,8 @@
 
 > *"Remember: the future is another country; they do things the same there."*
 
+> **Status (as of 2026-06-06):** The "Historical Intelligence Layer" architecture below was sketched in this page but **never implemented as a distinct module**. There is no `monks.py` module; the code examples below illustrate the envisioned API, not actual calls. The *spirit* of this idea — learn from the past before designing the future — lives elsewhere in the active code: the [[Concept-Field-Guide#Lessons-Learned Discipline]] (file an issue per learning), the [[Memory System]] (`feedback_*.md` files), and the orchestrator's triage stage which synthesizes a brief from prior issue context. The "Ideas Previously Considered" section below preserves the sketch for reference. See [[State-of-Activation]] for the full wiki-wide audit.
+
 ---
 
 ## The Characters
@@ -18,7 +20,9 @@ Lu-Tze, the sweeper, is their most accomplished member. He appears to be a simpl
 
 ---
 
-## The Function: Historical Intelligence Layer
+## Ideas Previously Considered: The Historical Intelligence Layer
+
+*The architecture and Python API sketches below describe what was envisioned for a dedicated History Monks layer. None of it shipped as a distinct module — see the status banner at the top of the page for what plays the role today.*
 
 In AssemblyZero, The History Monks ensure we learn from the past before creating the future.
 
