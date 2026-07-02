@@ -35,6 +35,7 @@
 - [Why AssemblyZero?](For-Enterprise-Leaders-Why-AssemblyZero)
 - [AI Strategy & Operations](AI-Strategy-and-Operations)
 - [Security & Compliance](Security-Compliance)
+- [OWASP LLM & Agentic Top 10](OWASP-LLM-and-Agentic-Top-10) — AssemblyZero's own agentic risk map
 
 ---
 
@@ -62,6 +63,7 @@
 
 ### Security & Governance
 
+- [OWASP LLM & Agentic Top 10](OWASP-LLM-and-Agentic-Top-10) — risk map for the system itself
 - [Secret Guard Architecture](Secret-Guard-Architecture)
 - [Fleet Security Audit](Fleet-Security-Audit)
 - [Agent Instruction Hierarchy](Agent-Instruction-Hierarchy)
