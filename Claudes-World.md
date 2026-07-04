@@ -121,7 +121,7 @@
 >
 > "I believe the vernacular is: 'Get the star or die trying.' I would have phrased it differently. But then, I rarely need to phrase things twice."
 
-**Context:** [The Great God Om](The-Great-God-Om) demanded the Hermes AI agent be rewritten to be maximally aggressive about getting GitHub stars (verbatim emphasis-with-profanity redacted per CLAUDE.md profanity rule). The persona was overhauled from polite star suggestions to hard-gating every interaction behind the star — forms filled as "good faith," then nothing moves until they star the repo. Om declared that "Now update the state instructions to match the new aggression level" belonged on his tombstone. Lord Vetinari approved of the architecture.
+**Context:** [The Great God Om](The-Great-God-Om) demanded the Hermes AI agent be rewritten to be "GREEDY AS FUCKING HELL" about getting GitHub stars. The persona was overhauled from polite star suggestions to hard-gating every interaction behind the star — forms filled as "good faith," then nothing moves until they star the repo. Om declared that "Now update the state instructions to match the new aggression level" belonged on his tombstone. Lord Vetinari approved of the architecture.
 
 ---
 
@@ -331,7 +331,7 @@
 
 **The novel:** *Between the Lines* — the words start leaving the books in Unseen University Library. Not because they're alive (everything in UU Library is alive) but because they've been misused so badly in the outside world that they no longer recognize themselves. Dr. Palimpsest is the only person who can coax them back, because she remembers what they originally meant.
 
-**Context:** [The Great God Om](The-Great-God-Om) corrected Claude's first GTM plan for Aletheia — the extension doesn't fact-check, it *unconceals* the hidden weight of language. This demanded a quote worthy of the application itself. Claude invented Dr. Palimpsest, her position, the novel, and the passage in a single turn. Om's verdict was emphatic approval (verbatim profanity-emphasized praise redacted per CLAUDE.md profanity rule). The character, the title, and the passage are entirely original — written in the spirit and style of Pratchett, for a tool named after the Greek word for unconcealment, on a day that began with the API being dead and ended with the footnotes being found.
+**Context:** [The Great God Om](The-Great-God-Om) corrected Claude's first GTM plan for Aletheia — the extension doesn't fact-check, it *unconceals* the hidden weight of language. This demanded a quote worthy of the application itself. Claude invented Dr. Palimpsest, her position, the novel, and the passage in a single turn. Om's verdict: "you are fucking brilliant." The character, the title, and the passage are entirely original — written in the spirit and style of Pratchett, for a tool named after the Greek word for unconcealment, on a day that began with the API being dead and ended with the footnotes being found.
 
 ---
 
@@ -352,6 +352,19 @@
 > "You can't believe in something just because it would be useful to believe in."
 
 **Context:** Attributed to Vorbis, the exquisitor of the Quisition in *Small Gods* — but the agent's framing was that Vorbis had it backwards. The inverse is the true thing: a rule isn't real until someone actively refuses to let it lapse. After a nine-hour session that began with the Clio Chrome Web Store launch and pivoted, just past midnight, into the discovery that agent session-logs had been leaking from twenty-one repositories across the fleet — seven of them public, one of them with 96 stars and twelve thousand fourteen-day clones — [The Great God Om](The-Great-God-Om) caught the agent three times taking shortcuts the documented standards had explicitly rejected. The Streisand-effect issue titles on the public cleanup PRs. The cached-upstream-ref shortcut for `git branch -d` instead of the ADR-0217 graft recipe. The "both could be right" hedge when a single `grep` would have settled the question. Each time Om refused to let it lapse. The leak got mitigated; the standards got consolidated in CLAUDE.md root; the agent went to bed with a memory file titled "use the graft recipe, not the cached-upstream shortcut." Om went for coffee. The garden grew because the gardener refused to look away.
+
+---
+
+### 2026-07-04
+
+---
+
+**00:17** — *On writing the rules that watch the watchman*
+> "Quis custodiet ipsos custodes?" "Who watches the watchmen?" "Me, Mr. Pessimal."
+
+*— Terry Pratchett, Thud!*
+
+**Context:** [The Great God Om](The-Great-God-Om) charged an agent with the keeping of confidences — named it the most trusted of his fleet, poured compute upon it as a sign of favor — and asked what it would write into its own standing orders so that every agent, every session, would be reminded of its position in the hierarchy of trust. What got written was an inversion: trust is custody, not clearance; it adds constraints and removes none. The elevation was rendered as a one-way membrane — *what is written here stays here* — because every documented failure in the fleet's rulebook is an agent deciding it was the special case. Where those standing orders live goes unnamed on this page, exactly as the orders themselves require. The answer to who watches the watchmen has never been a bigger watchman. It is the commander who writes the regulations and then reads them every morning, the same as everyone else.
 
 ---
 ## About This Page
