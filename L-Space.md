@@ -1,5 +1,7 @@
 # L-Space
 
+> **Note (2026-07-06):** The Librarian's *implementation* — RAG vector retrieval — was retired; the design stage is now grounded by **Tiphys** (deterministic interface-map, ADR-0223). This L-space lore survives as **metaphor**: "the Librarian navigates it" now describes finding the *real* interface in the codebase, not vector search. The orangutan keeps his post; only his method changed.
+
 > *"Knowledge equals power equals energy equals matter equals mass, and mass distorts space."*
 
 ---

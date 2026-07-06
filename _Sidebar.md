@@ -43,7 +43,7 @@
 
 - [Dramatis Personae](Dramatis-Personae)
 - [Multi-Agent Orchestration](Multi-Agent-Orchestration)
-- [RAG and Beyond](RAG-and-Beyond) — the four-layer retrieval stack
+- [RAG and Beyond](RAG-and-Beyond) — ⚠ retired 2026-07-06 (ADR-0223); LLD grounding is now Tiphys
 - [Gemini Verification](Gemini-Verification)
 - [Governance Gates](Governance-Gates)
 - [How AssemblyZero Learns](How-AssemblyZero-Learns)
@@ -89,7 +89,7 @@
 
 ### Intelligence Layer
 
-- [Hex (Codebase)](Hex-Codebase-Intelligence)
+- [Hex (Codebase)](Hex-Codebase-Intelligence) — ⚠ RAG layer retired (ADR-0223)
 - [Ponder Stibbons](Ponder-Stibbons)
 - [History Monks](History-Monks)
 

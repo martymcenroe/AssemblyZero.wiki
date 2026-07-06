@@ -130,7 +130,7 @@ Enterprise Claude deployment means running on enterprise platforms — primarily
 | **Anthropic API** | Paid fallback for resilience |
 | **Gemini 3 Pro** | Adversarial verification — reviews all Claude output |
 | **LangGraph** | State machine orchestration with SQLite checkpointing |
-| **ChromaDB** | Local RAG for document and codebase intelligence |
+| **ChromaDB** | ⚠ Removed 2026-07-06 — vector RAG retired (ADR-0223); LLD grounding is now Tiphys |
 | **GitHub Actions** | CI/CD with pr-sentinel validation |
 | **Cerberus** | GitHub App for autonomous PR governance |
 

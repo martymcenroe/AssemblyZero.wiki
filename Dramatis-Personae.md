@@ -137,6 +137,8 @@ In AssemblyZero, Drumknott is the indexing and retrieval subsystem that powers V
 
 ## The Memory Layer (RAG)
 
+> **⚠ RETIRED 2026-07-06 (ADR-0223).** The vector-RAG layer below (Brutha / ChromaDB / `all-MiniLM-L6-v2` embeddings / the Librarian) was removed — a *similarity* engine aimed at a *ground-truth* problem. LLD codebase-grounding is now **Tiphys** (deterministic interface-map, AZ #1688). Preserved below for depth.
+
 ### Brutha
 **Source:** *Small Gods*
 

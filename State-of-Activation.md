@@ -48,7 +48,7 @@ Code wired into current workflow paths, recent commits, real callers.
 | [[The-WinError-206-Hack]] | `assemblyzero/core/llm_provider.py` (`SYSTEM_PROMPT_CLI_LIMIT=20K`) | 2026-06-01 | Workaround live in `ClaudeCLIProvider.invoke()` |
 | [[Observability-and-Monitoring]] | `assemblyzero/telemetry/`, `assemblyzero/hooks/` | 2026-05-12 | Cascade events to absolute path; circular-import fix |
 | [[Concept-Field-Guide]] | (this wiki — see [[Concept-Field-Guide]]) | 2026-06-05 | Reference page shipped this session, 30 entries |
-| [[RAG-and-Beyond]] | `assemblyzero/rag/`, `assemblyzero/workflows/implementation_spec/nodes/analyze_codebase.py`, `assemblyzero/workflows/testing/nodes/implementation/context.py` | 2026-06-05 | Reference page shipped this session; underlying retrieval techniques 1–4 are live |
+| [[RAG-and-Beyond]] | `assemblyzero/rag/`, `assemblyzero/workflows/implementation_spec/nodes/analyze_codebase.py`, `assemblyzero/workflows/testing/nodes/implementation/context.py` | 2026-06-05 | ⚠ RETIRED 2026-07-06 (ADR-0223) — the vector-RAG subsystem (`assemblyzero/rag/`) was removed; LLD grounding is now Tiphys (structural interface-map). Page kept for depth |
 | Ponder Stibbons (rules) | `assemblyzero/workflows/requirements/nodes/ponder.py`, `ponder_rules.py` | (active in requirements workflow) | Wired into the LLD generation graph; **see Dormant below for the page itself** |
 
 ---
@@ -75,7 +75,7 @@ Wiki describes the concept; no specific code module implements it. May exist as 
 
 | Page | What it describes | Reality |
 |---|---|---|
-| [[Hex-Codebase-Intelligence]] | "AST-based code understanding, semantic search, and smart context injection for all workflows" | **Metaphor for the active RAG codebase-retrieval system** (`assemblyzero/rag/codebase_retrieval.py`). No file named `hex_*.py` exists. The capability is real and lives under the RAG layer; the Hex page is the Discworld framing for it. |
+| [[Hex-Codebase-Intelligence]] | "AST-based code understanding, semantic search, and smart context injection for all workflows" | **⚠ RETIRED 2026-07-06 (ADR-0223)** — was the vector-RAG codebase-retrieval layer (`assemblyzero/rag/` removed). AST-based codebase grounding for the LLD is now **Tiphys** (deterministic, no embeddings). |
 | [[History-Monks]] | Git history queries; "adjacent intelligence piece" | No code module under `assemblyzero/` implements this distinctly. Some git history is used in audits (`tools/lint_per_repo_claude_md.py`), but no dedicated "History Monks" component. Reads as aspirational. |
 
 ---
@@ -99,7 +99,7 @@ Narrative pages. Some reference real workflows in storyline form; others are pur
 |---|---|---|
 | [[DEATH]] | Yes — `assemblyzero/workflows/death/` (see Dormant) | The page narrates the workflow; the workflow itself is dormant |
 | [[Binky]] | Yes — DEATH's horse, points at DEATH workflow | Same status as DEATH (Dormant) |
-| [[L-Space]] | Yes — Librarian metaphor, points at the RAG codebase | RAG is Active; the L-Space framing is current |
+| [[L-Space]] | Yes — Librarian metaphor, points at the RAG codebase | ⚠ RAG RETIRED 2026-07-06 (ADR-0223); the L-Space framing survives as metaphor (→ Tiphys) |
 | [[Lessons-from-the-Turtle]] | Yes — LLD workflow + the 2026-02-25 fabricated-verdict incident | LLD workflow Active; the lesson is operative |
 | [[Dramatis-Personae]] | Partial — agent persona definitions (Om, Moist, etc.) | Personas are framing; no operational code maps 1:1 |
 | [[Claudes-World]] | No specific workflow | Discworld quote chronicle with workflow-event timestamps |

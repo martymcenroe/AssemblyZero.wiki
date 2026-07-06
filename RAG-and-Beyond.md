@@ -1,5 +1,7 @@
 # RAG and Beyond
 
+> **⚠ SUPERSEDED — RAG was retired (2026-07-06).** AssemblyZero no longer uses vector-store RAG. It was a *similarity* engine aimed at a *ground-truth* problem — grounding the design (LLD) in the real interface surface of the code — and "most similar" is exactly how you retrieve a plausible-but-wrong function name and make interface-hallucination worse. The LLD is now grounded by **Tiphys**, a deterministic structural interface-map (AZ #1688), and the whole RAG subsystem (chromadb + embeddings + the Librarian) was removed. See **ADR-0223** in the repo. This page is preserved below for depth — what was tried, and why it was the wrong tool.
+
 A reader who has heard of RAG (Retrieval-Augmented Generation) and CAG (Cache-Augmented Generation) might expect AssemblyZero to be "a RAG system" or "a CAG system." It is neither, and both. The real shape is a **layered retrieval stack** — four distinct techniques, each fired at the workflow stage where it fits the information need.
 
 This page maps what each technique is, where it lives in code, when it fires, and why it was chosen for that stage.

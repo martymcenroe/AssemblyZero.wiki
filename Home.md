@@ -208,9 +208,9 @@ Code is reviewed by Gemini before PR creation. Worktrees enforce isolation — e
 | **[The Great God Om](The-Great-God-Om)** | Human Orchestrator | Pure Intent | Active |
 | **Moist von Lipwig** | Pipeline Orchestration | Keep messages moving | Implemented |
 | **Lord Vetinari** | Work Visibility | Information is power | Planned |
-| **Brutha** | RAG Vector Store | Perfect recall | Implemented |
-| **The Librarian** | Document Retrieval | Protect the books | Implemented |
-| **Hex** | Codebase Intelligence | Process. Compute. Return. | Implemented |
+| **Brutha** | RAG Vector Store | Perfect recall | ⚠ Retired 2026-07-06 (ADR-0223) |
+| **The Librarian** | Document Retrieval | Protect the books | ⚠ Retired → Tiphys (ADR-0223) |
+| **Hex** | Codebase Intelligence | Process. Compute. Return. | Vector RAG retired; AST grounding → Tiphys (ADR-0223) |
 | **The Historian** | Duplicate Detection | History is a responsibility | Implemented |
 | **Captain Angua** | External Intelligence | Sensory awareness | Implemented |
 | **Lu-Tze** | Repository Hygiene | Constant sweeping | Implemented |

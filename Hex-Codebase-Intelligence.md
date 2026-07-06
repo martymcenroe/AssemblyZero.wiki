@@ -1,5 +1,7 @@
 # Hex: Codebase Intelligence
 
+> **⚠ SUPERSEDED — the RAG codebase-retrieval layer was retired (2026-07-06).** The vector-store / embedding "semantic search" described below was a *similarity* tool aimed at a *ground-truth* problem and was removed. Codebase grounding for the design (LLD) stage is now **Tiphys** — deterministic AST extraction of the real public interface surface (AZ #1688), no embeddings. See **ADR-0223**. The AST-based understanding this page also mentions survives in the spec stage's `analyze_codebase` node; the RAG/semantic-search half is gone. Preserved below for depth.
+
 **The codebase intelligence layer provides AST-based code understanding, semantic search, and smart context injection for all workflows.** It enables agents to follow existing patterns rather than inventing new ones.
 
 > *"+++DIVIDE BY CUCUMBER ERROR. PLEASE REINSTALL UNIVERSE AND REBOOT+++"*
