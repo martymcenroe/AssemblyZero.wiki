@@ -50,10 +50,10 @@ The pattern that lets both hold:
 
 The agent does not have access to the Cerberus App's private key. The pr-sentinel worker does not have access to it either. The key lives in:
 
-- A per-repo GitHub Actions secret (current implementation), or
-- A Cloudflare Worker environment variable (proposed `Approach 2` server-side architecture — see § 9)
+- A per-repo GitHub Actions secret — the current, deliberately-retained implementation (a personal GitHub account has no org-level secret store).
+- A Cloudflare Worker environment variable — the `Approach 2` server-side design, which was **analyzed and rejected on security grounds** (see § 9).
 
-In both cases, the key never enters a process that the agent's prompt can influence. The agent must first cause pr-sentinel's machine-validated check to pass, and then wait for the reusable approval workflow to engage Cerberus's identity. Two checks in series, two distinct identities, neither under direct agent control.
+In either design, the key never enters a process that the agent's prompt can influence. The agent must first cause pr-sentinel's machine-validated check to pass, and then wait for the reusable approval workflow to engage Cerberus's identity. Two checks in series, two distinct identities, neither under direct agent control.
 
 **The generalization:** any autonomous-agent system that needs an external acceptance gate can apply this pattern by (a) introducing a non-agent identity, (b) tying that identity's credentials to a key the agent cannot reach, and (c) gating the use of those credentials on a machine-validated precondition the agent cannot fake. The GitHub App + CF Worker pair happens to be a convenient instantiation; the principle generalizes to any signed-attestation or capability-token system.
 
@@ -274,12 +274,12 @@ For full architecture of the dependabot pipeline — including the explicit `web
 
 | Area | Status | Tracking |
 |---|---|---|
-| **Per-repo secret deployment** — `REVIEWER_APP_ID` + `REVIEWER_APP_PRIVATE_KEY` must be deployed to every new repo via `tools/deploy_cerberus_secrets.py`. Scales linearly with repo count. | Open — Approach 2 (server-side CF Worker approval) would eliminate per-repo deployment entirely. | `AssemblyZero#764` |
+| **Per-repo secret deployment** — `REVIEWER_APP_ID` + `REVIEWER_APP_PRIVATE_KEY` are deployed to every repo via `tools/deploy_cerberus_secrets.py` (a personal account has no org-level secrets). O(N) key rotation is the residual cost. | Resolved by design (#764, 2026-06-10) — centralizing the key into a CF Worker was analyzed and **rejected**: it relocates the same fleet-wide key onto a new internet-facing surface without reducing the real blast radius (the caller runs on `pull_request`, so forked PRs receive no secret). Deployment friction was separately eliminated via encrypted-at-rest key + in-process decryption (ADR-0216 `--cerberus-pem-gpg`). | `AssemblyZero#764` |
 | **Mode B remediation** — auto-reviewer.yml skip-dependabot patch | Owner-only web-UI procedure documented; not yet executed | `AssemblyZero#1251` (procedure; `AssemblyZero#1241` closed NOT_PLANNED 2026-05-24 — patch tool stays unused, web-UI path replaces it) |
 | **Mode A remediation** — comp-environ + gh-galaxy-quest redeploy with new format | Tracked per-repo | `comp-environ#11`, `gh-galaxy-quest#5` |
 | **Deployer consolidation** — delete the broken `deploy_auto_reviewer_workflow.py`, extend `deploy_auto_reviewer_fleet.py` with `--repos`, migrate auth to ADR-0216 in-process classic PAT | Scoped, partially executed | `AssemblyZero#1193` |
-| **Worker reliability** — if the pr-sentinel CF Worker goes down, no PRs validate; if Approach 2 ships, an outage halts approvals fleet-wide | Acceptable risk for solo-operator scale; would need redundancy at team scale | (not currently filed) |
-| **App permission widening for Approach 2** — extending pr-sentinel to also approve would require `Pull Requests: write`, triggering re-consent on every installed repo | Open architectural decision | comment thread on `AssemblyZero#764` |
+| **Worker reliability** — if the pr-sentinel CF Worker goes down, no PRs validate; approval itself is unaffected because it stays in the per-repo workflow (Approach 2, which would have moved approval into the worker, was rejected) | Acceptable risk for solo-operator scale; would need redundancy at team scale | (not currently filed) |
+| **App permission widening for Approach 2** — extending pr-sentinel to also approve would require `Pull Requests: write`, triggering re-consent on every installed repo | Moot — Approach 2 rejected (#764); pr-sentinel stays validation-only | comment thread on `AssemblyZero#764` |
 | **Content-correctness validation is a separate concern** — this architecture validates the authorization model around a change, not the semantic correctness of the change itself. An agent that produces a working PR with a fabricated citation in the description, or one that resolves an issue without actually fixing the underlying defect, passes every gate documented here. Content-grounding, citation validity, hallucination detection, and semantic correctness require their own evaluation pipelines, layered on top of this one. The CLAUDE.md rules and pr-sentinel's PR-body validation provide partial coverage (e.g., "every PR must reference an open issue"); deeper content evaluation is a sibling architectural concern. | Acknowledged design boundary | (not currently filed) |
 
 ---
