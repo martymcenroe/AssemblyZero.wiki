@@ -47,20 +47,60 @@ graph TD
 
 ---
 
-## Production Evidence: 493 Issues Closed, 912 Commits, 283 PRs
+## Production Evidence: 936 Issues Closed, 1,273 Commits, 645 PRs
 
-This isn't theoretical. AssemblyZero has been under **continuous development for 70 days** with contributions on **64 of them (91.4%)**. Only 6 days off since January 10, 2026.
+This isn't theoretical. AssemblyZero has been under **continuous development for 184 days** since January 10, 2026 — with commits landing to main on **129 of those days** and near-daily issue and PR activity throughout.
 
 | Metric | Value |
 |--------|-------|
-| **Issues closed** | 493 |
-| **Commits** | 912 |
-| **PRs merged** | 283 |
-| **Tests** | 5,090+ across 134 files |
-| **Active days** | 64 of 70 (91.4%) |
+| **Issues closed** | 936 |
+| **Commits** | 1,273 |
+| **PRs merged** | 645 |
+| **Tests** | 10,400+ across 290 files |
+| **Active days** | 129 of 184 (commits to main) |
 | **Peak day** | 60 issues + 89 commits + 41 PRs (Feb 3–4) |
 
 **[Daily Activity Log →](Daily-Activity-Log)** · **[Metrics Dashboard →](Metrics)** · **[March 2026 Velocity →](March-2026-Velocity)**
+
+---
+
+## What's New — Q2 2026 (April–June)
+
+**398 issues closed, 321 PRs merged, and 321 commits** since the March update. The platform went from a working pipeline to a fleet-scale governed system. Activity by month:
+
+| Month | Issues | PRs | Commits | Arc |
+|-------|-------:|----:|--------:|-----|
+| **April** | 63 | 61 | 61 | Secret handling & fleet plumbing |
+| **May** | 224 | 176 | 183 | Orchestration + governance at fleet scale (peak month) |
+| **June** | 111 | 84 | 77 | Governance-client migration + orchestrator lifecycle |
+
+### April — Secret Handling & Fleet Plumbing
+
+A hardening month: the security patterns and fleet tooling the rest of the quarter builds on.
+
+- **In-process classic-PAT decryption (ADR-0216)** — elevated-scope GitHub writes with the token living only in the Python heap, never in an environment variable or a process argument.
+- **pr-sentinel / Cerberus fleet standardization** — every repo migrated to the fleet-standard sentinel context; Cerberus secret deployment folded into new-repo setup. [Cerberus PR Governance](Cerberus-PR-Governance)
+- **Dependabot pipeline v1** — a test-then-approve skill that installs, runs the tests, and only then approves a dependency PR. [Dependabot Pipeline](Dependabot-Pipeline)
+- **Session lifecycle** — plan-state handoff, post-plan-write hooks (ADR-0215), and skills tracked in-repo with onboard sync.
+
+### May — Orchestration + Governance at Fleet Scale
+
+The peak month — more shipped here than in the entire January-to-March window.
+
+- **Orchestrator maturation** — retry now iterates on the prior draft instead of restarting; repo-aware end-to-end runs; commit checkpoints between pipeline stages. [End-to-End Orchestration](End-to-End-Orchestration)
+- **Skills → live-reload architecture** — commands migrated to hot-reloadable skills; `/onboard` reduced to a thin shim over a deterministic pickup decider; per-file pickup-read logging; same-window `/respawn`.
+- **Dependabot pipeline v2** — cross-repo parallelism, fleet mode, Windows Task Scheduler integration, single-command overnight status.
+- **Governance at fleet scale** — fleet-wide branch-protection audit and remediation, auto-merge readiness checks, a two-tier mutation-flag safety rule, and canonical-label backfills across every repo.
+- **Per-repo CLAUDE.md discipline (ADR-0219)** — a lean per-repo template plus a drift linter that keeps every repo's rules in sync.
+
+### June — Governance-Client Migration + Orchestrator Lifecycle
+
+Maturation, plus a major transport migration.
+
+- **Antigravity (agy) CLI migration (ADR-0220)** — the governance client moved entirely to an OAuth/subscription transport; the paid API-key path was removed outright.
+- **Orchestrator artifact lifecycle (ADR-0221)** — a terminal cleanup stage that merges the design PR, deletes landed copies, and removes worktrees automatically; hallucinated-API-call detection added to spec validation.
+- **Dependabot fleet backfill** — `dependabot.yml` backfilled across every existing repo and emitted for new repos by the scaffolder.
+- **CloudFlare Access-protected app reference architecture (Standard 0022).**
 
 ---
 
@@ -247,6 +287,10 @@ Code is reviewed by Gemini before PR creation. Worktrees enforce isolation — e
 | **Q1 2026** | Cerberus PR governance (GitHub App) | **SHIPPED** |
 | **Q1 2026** | Fleet-wide security audit & remediation (62 repos) | **SHIPPED** |
 | **Q1 2026** | Structured output migration | **SHIPPED** |
+| **Q2 2026** | Dependabot governed-dependency pipeline (fleet-wide) | **SHIPPED** |
+| **Q2 2026** | Fleet governance at scale (branch protection, auto-reviewer) | **SHIPPED** |
+| **Q2 2026** | Governance client → OAuth/subscription transport (ADR-0220) | **SHIPPED** |
+| **Q2 2026** | Orchestrator artifact lifecycle & auto-cleanup (ADR-0221) | **SHIPPED** |
 | **Q2 2026** | Zero-human demo pipeline (BoostGauge) | In Progress |
 | **Q2 2026** | Supervisor pattern, LangSmith observability | Planned |
 | **Q3 2026** | Dynamic tool graphs, multi-tenant support | Planned |
