@@ -7,89 +7,72 @@
 
 ## Executive Summary
 
+*Current as of July 17, 2026.*
+
 | Metric | Value |
 |--------|-------|
-| **Total Issues Closed** | 493 |
-| **Currently Open** | 74 |
-| **PRs Merged** | 283 |
-| **Total Commits** | 912 |
-| **Calendar Days** | 70 (Jan 10 – Mar 20) |
-| **Days with Contributions** | 64 (91.4%) |
-| **Days Off** | 6 |
-| **Average Velocity** | 7.2 closed/day |
+| **Total Issues Closed** | 962 |
+| **Currently Open** | 146 |
+| **Closure Rate** | 86.8% |
+| **PRs Merged** | 658 |
+| **Total Commits (main)** | 1,286 |
+| **Calendar Days** | 187 (Jan 11 – Jul 17) |
+| **Average Velocity** | 5.1 closed/day |
 | **Peak Day (Closes)** | 60 (Feb 3) |
-| **Peak Day (Commits)** | 89 (Feb 4) |
-| **Peak Day (PRs)** | 41 (Feb 3) |
-| **Test Count** | 5,090+ |
-| **Test Files** | 134 |
+| **Test Count** | 6,121 |
+| **Test Files** | 268 |
 
-**[Full Daily Activity Log →](Daily-Activity-Log)** — every day from Jan 10 to Mar 20, issues/commits/PRs with visual bars.
+**[Full Daily Activity Log →](Daily-Activity-Log)** — early daily history with visual bars.
 
 ---
 
-## Velocity: Issues Opened vs Closed
+## Monthly Velocity (2026)
+
+| Month | Opened | Closed | PRs Merged | Cumulative Closed |
+|-------|--------|--------|-----------|-------------------|
+| January | 71 | 41 | 25 | 41 |
+| February | 270 | 265 | 140 | 306 |
+| March | 231 | 192 | 123 | 498 |
+| April | 84 | 63 | 61 | 561 |
+| May | 269 | 224 | 176 | 785 |
+| June | 106 | 111 | 84 | 896 |
+| July* | 77 | 66 | 49 | 962 |
+
+*July through the 17th.*
 
 ```mermaid
 xychart-beta
-    title "Daily Issue Velocity (Central Time)"
-    x-axis ["1/10", "1/11", "1/14", "1/16", "1/17", "1/21", "1/23", "1/28", "1/29", "2/1", "2/2", "2/3", "2/4"]
-    y-axis "Issues" 0 --> 60
-    bar [2, 3, 3, 7, 10, 0, 6, 11, 12, 10, 55, 27, 44]
-    line [0, 2, 3, 2, 8, 12, 1, 1, 4, 7, 23, 55, 31]
+    title "Issues Opened vs Closed by Month (2026)"
+    x-axis ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul*"]
+    y-axis "Issues" 0 --> 280
+    bar [71, 270, 231, 84, 269, 106, 77]
+    line [41, 265, 192, 63, 224, 111, 66]
 ```
 
-**Legend:** Bars = Opened, Line = Closed
+**Legend:** Bars = Opened, Line = Closed. Two peaks — February (the build-out) and May (the orchestrator).
 
 ---
 
-## Cumulative Progress
+## Cumulative Closed
 
 ```mermaid
 xychart-beta
-    title "Cumulative Issues Over Time"
-    x-axis ["1/10", "1/14", "1/17", "1/21", "1/28", "2/1", "2/2", "2/3", "2/4", "2/5"]
-    y-axis "Total Issues" 0 --> 320
-    line [2, 13, 31, 31, 56, 68, 123, 150, 194, 310]
-    line [0, 5, 15, 27, 29, 36, 59, 114, 145, 282]
+    title "Cumulative Issues Closed (2026)"
+    x-axis ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul*"]
+    y-axis "Total Closed" 0 --> 1000
+    line [41, 306, 498, 561, 785, 896, 962]
 ```
 
-**Legend:** Top line = Total Created, Bottom line = Total Closed
-
----
-
-## The Burn Rate
-
-```
-Jan 10-17:  ████████░░░░░░░░░░░░  30 opened, 15 closed (warmup)
-Jan 21-29:  ██████████░░░░░░░░░░  37 opened, 26 closed (steady state)
-Feb 01-05:  ████████████████████ 136 opened, 118 closed (hyperdrive)
-Feb 05-26:  ████████████████████ 107 opened, 123 closed (sustained)
-```
-
-**The inflection point:** Feb 2, when 55 issues were created in a single day. This marked the transition from "building AssemblyZero" to "AssemblyZero building itself."
-
----
-
-## Velocity by Day of Week
-
-| Day | Opened | Closed | Net |
-|-----|--------|--------|-----|
-| Friday | 12 | 10 | +2 |
-| Saturday | 55 | 23 | +32 |
-| Sunday | 27 | 55 | -28 |
-| Monday | 44 | 31 | +13 |
-| Tuesday | 69 | 40 | +29 |
-
-**Observation:** Weekends are productive. Sunday Feb 3 closed 55 issues—more than most weeks.
+**The inflection point:** February, when creation and closure both crossed 260 in a single month. This marked the transition from "building AssemblyZero" to "AssemblyZero building itself." The second wave in May was the end-to-end orchestrator (see [Q2 2026 Velocity](Q2-2026-Velocity)).
 
 ---
 
 ## Issue Lifecycle
 
 ```mermaid
-pie title Issue Status Distribution
-    "Closed" : 282
-    "Open" : 28
+pie title Issue Status Distribution (Jul 17)
+    "Closed" : 962
+    "Open" : 146
 ```
 
 **Average time to close:** Most issues close within 24 hours of creation. The governance workflow (LLD → Gemini → Implementation → PR) typically completes in 2-4 hours for straightforward features.
@@ -139,7 +122,7 @@ AssemblyZero is used by multiple repositories:
 
 | Repository | Status | Issues Processed |
 |------------|--------|------------------|
-| **AssemblyZero** | Active | 566 |
+| **AssemblyZero** | Active | 1,108 (962 closed) |
 | **Aletheia** | Active | In progress |
 | **Talos** | Planned | - |
 
@@ -160,7 +143,7 @@ AssemblyZero is used by multiple repositories:
 
 | Metric | Description | Status |
 |--------|-------------|--------|
-| **Test Count** | Total tests across all modules | **5,090+ tests** in 134 files |
+| **Test Count** | Total tests across all modules | **6,121 tests** in 268 files |
 | **Test Coverage** | Aggregate coverage across modules | Tracked per-issue |
 | **Stagnation Events** | Iterations halted for no progress | **Tracked** via `[STAGNANT]` logs |
 | **Circuit Breaker Trips** | Budget exceeded events | **Tracked** via `[CIRCUIT]` logs |
@@ -188,7 +171,7 @@ Vetinari Index = (Closure Rate × 0.3) +
                  (Agent Success Rate × 0.2)
 ```
 
-**Current Index:** 0.91 × 0.3 + (estimated 0.70 × 0.3) + (0.85 × 0.2) + (0.90 × 0.2) = **0.83**
+**Current Index:** 0.87 × 0.3 + (estimated 0.70 × 0.3) + (0.85 × 0.2) + (0.90 × 0.2) = **0.82**
 
 *A Vetinari Index above 0.75 indicates a well-functioning city. Above 0.85, the Patrician permits himself a thin smile. We're getting close.*
 
