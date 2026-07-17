@@ -225,11 +225,17 @@ February 3rd saw 55 issues closed—a testament to the multi-agent architecture.
 
 Between Feb 5 and Feb 26, 712 commits landed — circuit breakers, cost tracking, multi-framework test runners, telemetry, cascade prevention, end-to-end orchestration, and more. The closure rate climbed from 76.8% to 90.9%.
 
-### The March Sprint (NEW)
+### The March Sprint
 
 From February 28 to March 20, **206 issues closed** with **182 commits** across 7 major capability themes: security hardening (#663–#714), governance automation (#736–#749), prompt economics (#625, #641–#655), platform engineering (#787), workflow reliability (#774–#842), fleet security audit (#694–#712), and GTM readiness (#812–#820). Peak day: 31 closes (Mar 7). This was the most productive 3-week sprint in project history.
 
 **[Full March 2026 Velocity Report →](March-2026-Velocity)**
+
+### Q2 2026 (NEW)
+
+From April through June, **398 issues closed** and **321 PRs merged** (459 opened). May led with 224 closes; the busiest days were June 1 and May 26 (30 each). The quarter's theme was autonomy: the pipeline became an **end-to-end orchestrator** that carries an issue to a merged PR unattended, and the later weeks closed the gaps autonomy exposes — untracked artifacts, persistent worktrees, self-approval, and banned-command landmines in the skill templates. The Gemini client dropped API-key rotation for subscription-only auth; the self-authorization loop was closed with separated PR identities. Cumulative: **962 closed, 146 open, 86.8% closure, 658 PRs, 6,121 tests across 268 files**.
+
+**[Full Q2 2026 Velocity Report →](Q2-2026-Velocity)**
 
 ---
 

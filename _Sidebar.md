@@ -18,7 +18,8 @@
 
 ### What's New
 
-- **[March 2026 Velocity](March-2026-Velocity)** — 206 issues in 21 days
+- **[Q2 2026 Velocity](Q2-2026-Velocity)** — 398 issues closed, 321 PRs merged; the orchestrator goes end-to-end
+- [March 2026 Velocity](March-2026-Velocity) — 206 issues in 21 days
 
 ---
 
