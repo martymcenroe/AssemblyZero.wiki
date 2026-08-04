@@ -76,10 +76,12 @@ The implementation is four discrete pieces. Each is independently failable; unde
 
 ### 3.1 pr-sentinel (Cloudflare Worker)
 
-- **What it is:** a Cloudflare Worker, separate from the AssemblyZero repo. Source: `C:\Users\mcwiz\Projects\sentinel\src\` (5 JS files: `index.js`, `webhook.js`, `validate.js`, `checks.js`, `auth.js`). Deployed via `wrangler` (`sentinel/wrangler.toml`).
+- **What it is:** a Cloudflare Worker. Source: **`sentinel/src/` in the AssemblyZero repo** (6 JS files: `index.js`, `webhook.js`, `validate.js`, `verify-issues.js`, `checks.js`, `auth.js`). Deployed via `wrangler` (`sentinel/wrangler.toml`). *Corrected 2026-07-30 (AZ #1972): this previously named the standalone `martymcenroe/sentinel` tree and listed 5 files. The deployed source was proven by direct inspection of the running Worker — it contains `verify-issues.js`, which exists only in the AssemblyZero copy. The standalone repo is a dead fork whose last source change was 2026-03-08.*
 - **Identity:** a GitHub App distinct from Cerberus, with its own App ID and private key (stored in the CF Worker environment, not in repo secrets).
 - **What it does:** receives `pull_request` webhooks, validates the PR body for an issue reference (`Closes #N`, `Fixes #N`, `Resolves #N`, or explicit `No-Issue: <reason>`), and creates a Check Run on the PR's head commit named `pr-sentinel / issue-reference`.
-- **Evidence:** HMAC verification at `sentinel/src/webhook.js:14-46`; issue-ref regex definitions at `sentinel/src/validate.js:6-9` (tested at `:16-37`); Check Run creation at `sentinel/src/checks.js:13-55`; JWT generation at `sentinel/src/auth.js:41-62`; installation-token exchange at `sentinel/src/auth.js:71-100`; event subscription (`pull_request`: opened/edited/reopened/synchronize, skips Dependabot) at `sentinel/src/webhook.js:71-78`.
+- **Evidence:** HMAC verification at `sentinel/src/webhook.js:14-46`; issue-ref regex definitions at `sentinel/src/validate.js:6-9` (tested at `:16-37`); Check Run creation at `sentinel/src/checks.js:13-55`; JWT generation at `sentinel/src/auth.js:41-62`; installation-token exchange at `sentinel/src/auth.js:71-100`; event subscription (`pull_request`: opened/edited/reopened/synchronize) at `sentinel/src/webhook.js:71-78`; issue-liveness verification (each referenced issue must exist, be open, and not be a PR) at `sentinel/src/verify-issues.js`.
+
+  *Corrected 2026-07-30 (AZ #1972): this previously said the webhook "skips Dependabot," which is pre-#749 behavior. The deployed Worker **auto-passes** dependabot PRs and posts a check run — skipping without posting left check suites incomplete. It also runs the issue-liveness verification above, which the earlier description omitted entirely.*
 - **Permission required:** `Checks: write` (to create Check Runs on the PR's head commit).
 
 ### 3.2 auto-reviewer.yml — the reusable workflow
